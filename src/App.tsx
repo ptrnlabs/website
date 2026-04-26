@@ -17,7 +17,7 @@ import bottleSideBySide from './assets/BottleSideBySide.png';
 import reclaimFront from './assets/reclaim_front-removebg.png';
 
 if (window.location.pathname === '/') {
-  window.history.replaceState(null, '', '/reclaim/');
+  window.location.replace(`/reclaim/${window.location.search}${window.location.hash}`);
 }
 
 const fadeUp = {
