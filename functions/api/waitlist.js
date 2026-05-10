@@ -12,8 +12,20 @@ function json(body, status = 200) {
   });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequest({ request, env }) {
   try {
+    if (request.method === 'GET') {
+      return json({
+        ok: true,
+        service: 'ptrnlabs-waitlist',
+        configured: Boolean(env.KLAVIYO_PRIVATE_API_KEY && env.KLAVIYO_LIST_ID),
+      });
+    }
+
+    if (request.method !== 'POST') {
+      return json({ message: 'Method not allowed.' }, 405);
+    }
+
     if (!env.KLAVIYO_PRIVATE_API_KEY || !env.KLAVIYO_LIST_ID) {
       return json({ message: 'Email capture is not configured yet.' }, 500);
     }
