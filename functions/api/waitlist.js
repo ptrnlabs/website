@@ -128,13 +128,16 @@ export async function onRequest({ request, env }) {
       });
     } catch (error) {
       console.error('Klaviyo request failed', error);
-      return json({ message: 'We could not reach Klaviyo. Please try again.' }, 502);
+      return json({ message: 'We could not reach Klaviyo. Please try again.' }, 400);
     }
 
     if (!response.ok) {
       const detail = await response.text();
       console.error('Klaviyo subscribe failed', response.status, detail);
-      return json({ message: 'We could not add you right now. Please try again.' }, 502);
+      return json(
+        { message: `Klaviyo rejected the signup. Check the API key scopes and list ID. (${response.status})` },
+        400,
+      );
     }
 
     return json({ message: "You're on the list. Watch your inbox for launch updates." }, 202);
