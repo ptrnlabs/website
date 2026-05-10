@@ -170,10 +170,15 @@ function WaitlistForm() {
         }),
       });
 
-      const result = (await response.json()) as { message?: string };
+      const isJsonResponse = response.headers.get('content-type')?.includes('application/json');
+      const result = isJsonResponse ? ((await response.json()) as { message?: string }) : {};
 
       if (!response.ok) {
         throw new Error(result.message || 'Something went wrong. Please try again.');
+      }
+
+      if (!isJsonResponse) {
+        throw new Error('Email capture is not available in this local preview.');
       }
 
       setName('');
