@@ -26,6 +26,16 @@ export async function onRequest({ request, env }) {
       return json({ message: 'Method not allowed.' }, 405);
     }
 
+    const url = new URL(request.url);
+
+    if (url.searchParams.get('debug') === '1') {
+      return json({
+        ok: true,
+        method: request.method,
+        configured: Boolean(env.KLAVIYO_PRIVATE_API_KEY && env.KLAVIYO_LIST_ID),
+      });
+    }
+
     if (!env.KLAVIYO_PRIVATE_API_KEY || !env.KLAVIYO_LIST_ID) {
       return json({ message: 'Email capture is not configured yet.' }, 500);
     }
