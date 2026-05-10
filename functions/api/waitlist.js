@@ -1,4 +1,5 @@
-const KLAVIYO_ENDPOINT = 'https://a.klaviyo.com/api/profile-subscription-bulk-create-jobs/';
+const KLAVIYO_SUBSCRIBE_ENDPOINT = 'https://a.klaviyo.com/api/profile-subscription-bulk-create-jobs';
+const KLAVIYO_PROFILE_ENDPOINT = 'https://a.klaviyo.com/api/profile-import';
 const DEFAULT_REVISION = '2026-04-15';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -69,31 +70,46 @@ export async function onRequest({ request, env }) {
     const path = String(payload.path || '/reclaim/').slice(0, 120);
     const [firstName, ...lastNameParts] = name.split(' ');
     const lastName = lastNameParts.join(' ');
+    const klaviyoHeaders = {
+      Authorization: `Klaviyo-API-Key ${env.KLAVIYO_PRIVATE_API_KEY}`,
+      Accept: 'application/vnd.api+json',
+      'Content-Type': 'application/vnd.api+json',
+      revision: env.KLAVIYO_REVISION || DEFAULT_REVISION,
+    };
+
+    const profilePayload = {
+      data: {
+        type: 'profile',
+        attributes: {
+          email,
+          first_name: firstName,
+          ...(lastName ? { last_name: lastName } : {}),
+          properties: {
+            full_name: name,
+            signup_source: source,
+            signup_path: path,
+            signup_product: 'Reclaim',
+            signup_timestamp: subscribedAt,
+          },
+        },
+      },
+    };
 
     const klaviyoPayload = {
       data: {
         type: 'profile-subscription-bulk-create-job',
         attributes: {
+          custom_source: source,
           profiles: {
             data: [
               {
                 type: 'profile',
                 attributes: {
                   email,
-                  first_name: firstName,
-                  ...(lastName ? { last_name: lastName } : {}),
-                  properties: {
-                    full_name: name,
-                    signup_source: source,
-                    signup_path: path,
-                    signup_product: 'Reclaim',
-                    signup_timestamp: subscribedAt,
-                  },
                   subscriptions: {
                     email: {
                       marketing: {
                         consent: 'SUBSCRIBED',
-                        consented_at: subscribedAt,
                       },
                     },
                   },
@@ -113,17 +129,19 @@ export async function onRequest({ request, env }) {
       },
     };
 
-    let response;
+    let profileResponse;
+    let subscribeResponse;
 
     try {
-      response = await fetch(KLAVIYO_ENDPOINT, {
+      profileResponse = await fetch(KLAVIYO_PROFILE_ENDPOINT, {
         method: 'POST',
-        headers: {
-          Authorization: `Klaviyo-API-Key ${env.KLAVIYO_PRIVATE_API_KEY}`,
-          Accept: 'application/vnd.api+json',
-          'Content-Type': 'application/vnd.api+json',
-          revision: env.KLAVIYO_REVISION || DEFAULT_REVISION,
-        },
+        headers: klaviyoHeaders,
+        body: JSON.stringify(profilePayload),
+      });
+
+      subscribeResponse = await fetch(KLAVIYO_SUBSCRIBE_ENDPOINT, {
+        method: 'POST',
+        headers: klaviyoHeaders,
         body: JSON.stringify(klaviyoPayload),
       });
     } catch (error) {
@@ -131,11 +149,20 @@ export async function onRequest({ request, env }) {
       return json({ message: 'We could not reach Klaviyo. Please try again.' }, 400);
     }
 
-    if (!response.ok) {
-      const detail = await response.text();
-      console.error('Klaviyo subscribe failed', response.status, detail);
+    if (!profileResponse.ok) {
+      const detail = await profileResponse.text();
+      console.error('Klaviyo profile upsert failed', profileResponse.status, detail);
       return json(
-        { message: `Klaviyo rejected the signup. Check the API key scopes and list ID. (${response.status})` },
+        { message: `Klaviyo rejected the profile update. Check the API key scopes. (${profileResponse.status})` },
+        400,
+      );
+    }
+
+    if (!subscribeResponse.ok) {
+      const detail = await subscribeResponse.text();
+      console.error('Klaviyo subscribe failed', subscribeResponse.status, detail);
+      return json(
+        { message: `Klaviyo rejected the signup. Check the API key scopes and list ID. (${subscribeResponse.status})` },
         400,
       );
     }
