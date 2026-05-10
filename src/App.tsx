@@ -1,3 +1,4 @@
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -11,6 +12,7 @@ import {
   Sun,
   Target,
   Waves,
+  X,
 } from 'lucide-react';
 import facebookHero from './assets/facebookhomepage_reclaim.png';
 import bottleSideBySide from './assets/BottleSideBySide.png';
@@ -93,7 +95,7 @@ function Logo() {
   );
 }
 
-function Header() {
+function Header({ onJoinClick }: { onJoinClick: () => void }) {
   return (
     <header className="site-header">
       <div className="section-inner header-inner">
@@ -105,9 +107,9 @@ function Header() {
             </a>
           ))}
         </nav>
-        <a className="button button-dark header-cta" href="#early-access">
+        <button className="button button-dark header-cta" type="button" onClick={onJoinClick}>
           Join Early Access
-        </a>
+        </button>
         <button className="menu-button" type="button" aria-label="Open menu">
           <Menu />
         </button>
@@ -138,29 +140,117 @@ function StatStrip() {
   );
 }
 
-function EmailForm() {
+type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
+
+function WaitlistForm() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [company, setCompany] = useState('');
+  const [status, setStatus] = useState<FormStatus>('idle');
+  const [message, setMessage] = useState('');
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setStatus('submitting');
+    setMessage('');
+
+    try {
+      const response = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          company,
+          source: 'reclaim-landing-page',
+          path: window.location.pathname,
+        }),
+      });
+
+      const result = (await response.json()) as { message?: string };
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Something went wrong. Please try again.');
+      }
+
+      setName('');
+      setEmail('');
+      setCompany('');
+      setStatus('success');
+      setMessage(result.message || "You're on the list. Watch your inbox for launch updates.");
+    } catch (error) {
+      setStatus('error');
+      setMessage(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+    }
+  }
+
   return (
-    <form className="email-form">
-      <input type="email" aria-label="Email address" placeholder="Enter your email address" />
-      <button className="button button-dark" type="submit">
-        Join Early Access
+    <form className="email-form" onSubmit={handleSubmit}>
+      <label className="visually-hidden" htmlFor="waitlist-name">
+        Name
+      </label>
+      <input
+        id="waitlist-name"
+        type="text"
+        value={name}
+        autoComplete="name"
+        placeholder="Your name"
+        required
+        disabled={status === 'submitting'}
+        onChange={(event) => setName(event.target.value)}
+      />
+      <label className="visually-hidden" htmlFor="waitlist-email">
+        Email address
+      </label>
+      <input
+        id="waitlist-email"
+        type="email"
+        value={email}
+        autoComplete="email"
+        placeholder="Enter your email address"
+        required
+        disabled={status === 'submitting'}
+        onChange={(event) => setEmail(event.target.value)}
+      />
+      <label className="honeypot-field" htmlFor="waitlist-company">
+        Company
+        <input
+          id="waitlist-company"
+          type="text"
+          value={company}
+          tabIndex={-1}
+          autoComplete="off"
+          onChange={(event) => setCompany(event.target.value)}
+        />
+      </label>
+      <button className="button button-dark" type="submit" disabled={status === 'submitting'}>
+        {status === 'submitting' ? 'Joining...' : 'Join Early Access'}
       </button>
+      {message && (
+        <p className={`form-message form-message-${status}`} role="status">
+          {message}
+        </p>
+      )}
     </form>
   );
 }
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
+function SectionLabel({ children }: { children: ReactNode }) {
   return <p className="eyebrow">{children}</p>;
 }
 
-function Hero() {
+function Hero({ onJoinClick }: { onJoinClick: () => void }) {
   return (
     <section className="hero-image-section" id="top" aria-label="PTRN Labs Reclaim hero">
       <img src={facebookHero} alt="PTRN Labs Reclaim bottle with headline and trust benefits" />
       <a className="hero-hotspot hero-hotspot-logo" href="#top" aria-label="PTRN Labs home" />
-      <a
+      <button
         className="hero-hotspot hero-hotspot-headline"
-        href="#early-access"
+        type="button"
+        onClick={onJoinClick}
         aria-label="Join early access for Reclaim"
       />
       <a
@@ -327,18 +417,72 @@ function Outcome() {
   );
 }
 
-function EarlyAccess() {
+function EarlyAccess({ onJoinClick }: { onJoinClick: () => void }) {
   return (
     <section className="early-access" id="early-access">
       <div className="section-inner">
         <motion.div className="waitlist-card" {...fadeUp}>
           <h2>Be first to experience Reclaim</h2>
           <p>Join the early access list for launch updates and exclusive access.</p>
-          <EmailForm />
+          <button className="button button-dark" type="button" onClick={onJoinClick}>
+            Join Early Access
+          </button>
           <small>No spam. Just launch updates and early access.</small>
         </motion.div>
       </div>
     </section>
+  );
+}
+
+function WaitlistModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen) {
+    return null;
+  }
+
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
+      <motion.div
+        className="waitlist-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="waitlist-modal-title"
+        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <button className="modal-close" type="button" aria-label="Close early access form" onClick={onClose}>
+          <X />
+        </button>
+        <SectionLabel>Early Access</SectionLabel>
+        <h2 id="waitlist-modal-title">Join the Reclaim waitlist</h2>
+        <p>Enter your name and email for launch updates and exclusive early access.</p>
+        <WaitlistForm />
+        <small>No spam. Just launch updates and early access.</small>
+      </motion.div>
+    </div>
   );
 }
 
@@ -366,19 +510,22 @@ function Footer() {
 }
 
 function App() {
+  const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
+
   return (
     <>
-      <Header />
+      <Header onJoinClick={() => setIsWaitlistOpen(true)} />
       <main>
-        <Hero />
+        <Hero onJoinClick={() => setIsWaitlistOpen(true)} />
         <Problem />
         <Insight />
         <Product />
         <HowItWorks />
         <Outcome />
-        <EarlyAccess />
+        <EarlyAccess onJoinClick={() => setIsWaitlistOpen(true)} />
       </main>
       <Footer />
+      <WaitlistModal isOpen={isWaitlistOpen} onClose={() => setIsWaitlistOpen(false)} />
     </>
   );
 }
