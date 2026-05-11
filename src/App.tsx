@@ -18,10 +18,6 @@ import facebookHero from './assets/facebookhomepage_reclaim.png';
 import bottleSideBySide from './assets/BottleSideBySide.png';
 import reclaimFront from './assets/reclaim_front-removebg.png';
 
-if (window.location.pathname === '/') {
-  window.location.replace(`/reclaim/${window.location.search}${window.location.hash}`);
-}
-
 const fadeUp = {
   initial: { opacity: 1, y: 0 },
   whileInView: { opacity: 1, y: 0 },
@@ -85,6 +81,44 @@ const ingredients = [
     detail:
       'Vitamin C is an essential nutrient that supports overall brain and body function. It plays a role in neurotransmitter production and helps protect against oxidative stress, which can impact mood and decision-making. By supporting recovery and mental resilience, Vitamin C helps keep your system functioning at its best, especially during periods of stress or habit change.',
   },
+];
+
+const homeNavItems = [
+  { label: 'Product', href: '#product' },
+  { label: 'How It Works', href: '#how-it-works' },
+  { label: 'Science', href: '#science' },
+  { label: 'About', href: '#about' },
+];
+
+const homeBeliefCards = [
+  {
+    icon: Waves,
+    title: 'Constant stimulation',
+    text: 'Your attention is under attack 24/7.',
+  },
+  {
+    icon: RotateCcw,
+    title: 'Automatic loops',
+    text: 'Habits run on autopilot. Not by choice.',
+  },
+  {
+    icon: Sun,
+    title: 'Eroded self-control',
+    text: 'Over time, willpower runs out.',
+  },
+];
+
+const approachCards = [
+  { icon: CircleDot, title: 'Inputs', text: 'The signals and conditions shaping each decision.' },
+  { icon: Target, title: 'Triggers', text: 'The cues that activate automatic behavior.' },
+  { icon: RotateCcw, title: 'Loops', text: 'The patterns that keep actions repeating.' },
+];
+
+const principleCards = [
+  { title: 'Control over chaos', text: 'Build the pause before the pattern takes over.' },
+  { title: 'Clarity over noise', text: 'Create cleaner conditions for better decisions.' },
+  { title: 'Systems over willpower', text: 'Change the environment around the behavior.' },
+  { title: 'Progress over perfection', text: 'Move one decision at a time.' },
 ];
 
 function Logo() {
@@ -245,6 +279,371 @@ function WaitlistForm() {
 
 function SectionLabel({ children }: { children: ReactNode }) {
   return <p className="eyebrow">{children}</p>;
+}
+
+function Section({
+  id,
+  tone = 'light',
+  className = '',
+  children,
+}: {
+  id?: string;
+  tone?: 'light' | 'warm' | 'dark';
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className={`home-section home-section-${tone} ${className}`}>
+      <div className="section-inner">{children}</div>
+    </section>
+  );
+}
+
+function Button({
+  href,
+  variant = 'dark',
+  children,
+}: {
+  href: string;
+  variant?: 'dark' | 'light';
+  children: ReactNode;
+}) {
+  return (
+    <a className={`button ${variant === 'dark' ? 'button-dark' : 'button-light'}`} href={href}>
+      {children}
+    </a>
+  );
+}
+
+function IconCircle({ children }: { children: ReactNode }) {
+  return <span className="icon-circle">{children}</span>;
+}
+
+function Card({
+  title,
+  text,
+  icon,
+  tone = 'light',
+  index,
+}: {
+  title: string;
+  text: string;
+  icon?: ReactNode;
+  tone?: 'light' | 'dark';
+  index?: string;
+}) {
+  return (
+    <motion.article className={`home-card home-card-${tone}`} {...fadeUp}>
+      {index && <span className="home-card-index">{index}</span>}
+      {icon && <IconCircle>{icon}</IconCircle>}
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </motion.article>
+  );
+}
+
+function HomeLogo() {
+  return (
+    <a className="logo" href="/" aria-label="PTRN Labs home">
+      PTRN LABS
+    </a>
+  );
+}
+
+function HomeHeader() {
+  return (
+    <header className="site-header">
+      <div className="section-inner header-inner">
+        <HomeLogo />
+        <nav aria-label="Primary navigation">
+          {homeNavItems.map((item) => (
+            <a key={item.label} href={item.href}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <a className="button button-dark header-cta" href="#early-access">
+          Join Early Access
+        </a>
+      </div>
+    </header>
+  );
+}
+
+function HomeHero() {
+  return (
+    <Section className="home-hero">
+      <div className="home-hero-grid">
+        <motion.div className="home-hero-copy" {...fadeUp}>
+          <SectionLabel>PTRN Labs</SectionLabel>
+          <h1>Rewriting human behavior.</h1>
+          <p>We build systems to help people take back control of their habits.</p>
+          <p className="home-secondary-line">
+            Because behavior isn&apos;t a willpower problem. It&apos;s a pattern problem.
+          </p>
+          <div className="home-hero-actions">
+            <Button href="/reclaim/">Explore Reclaim</Button>
+            <Button href="#early-access" variant="light">
+              Join Early Access
+            </Button>
+          </div>
+          <div className="trust-row" aria-label="Product trust signals">
+            <span>Science-backed ingredients</span>
+            <span>Clean formulation</span>
+            <span>Designed for daily use</span>
+          </div>
+        </motion.div>
+        <motion.div className="home-hero-visual" {...fadeUp} transition={{ duration: 0.65, delay: 0.08 }}>
+          <div className="home-product-stage">
+            <img src={reclaimFront} alt="Reclaim supplement bottle" />
+            <span />
+          </div>
+        </motion.div>
+      </div>
+    </Section>
+  );
+}
+
+function HomeBelief() {
+  return (
+    <Section id="about" tone="dark" className="home-belief">
+      <motion.div className="home-copy-block dark-heading" {...fadeUp}>
+        <SectionLabel>The Belief</SectionLabel>
+        <h2>Most people don&apos;t lack discipline.</h2>
+        <p>
+          Modern life is engineered to pull your attention, shape your behavior, and keep you in
+          loops you didn&apos;t choose.
+        </p>
+        <p>Endless scrolling. Instant gratification. Constant stimulation.</p>
+        <p>Over time, these patterns become automatic.</p>
+        <p>We blame ourselves for a lack of control.</p>
+        <p>But what if the problem isn&apos;t you?</p>
+        <p>What if it&apos;s the system?</p>
+      </motion.div>
+      <div className="home-card-grid home-card-grid-3 home-card-grid-offset">
+        {homeBeliefCards.map(({ icon: Icon, title, text }, index) => (
+          <Card
+            key={title}
+            title={title}
+            text={text}
+            icon={<Icon />}
+            tone="dark"
+            index={`0${index + 1}`}
+          />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function HomeApproach() {
+  return (
+    <Section id="how-it-works">
+      <motion.div className="home-copy-block" {...fadeUp}>
+        <SectionLabel>Our Approach</SectionLabel>
+        <h2>Behavior is a system.</h2>
+        <p>
+          At PTRN Labs, we approach behavior the same way we approach any system: understand the
+          inputs, map the triggers, identify the loops, then change them.
+        </p>
+        <p>
+          Real change doesn&apos;t happen through willpower alone. It happens when you support both
+          the biological and behavioral systems behind decision-making.
+        </p>
+      </motion.div>
+      <div className="home-card-grid home-card-grid-3 home-card-grid-offset">
+        {approachCards.map(({ icon: Icon, title, text }, index) => (
+          <Card key={title} title={title} text={text} icon={<Icon />} index={`0${index + 1}`} />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function HomeNaturalSupport() {
+  return (
+    <Section id="product" tone="warm" className="home-natural">
+      <div className="home-split">
+        <motion.div className="home-copy-block" {...fadeUp}>
+          <SectionLabel>Natural Support</SectionLabel>
+          <h2>Built on natural, science-backed ingredients.</h2>
+          <p>Your ability to make decisions isn&apos;t just mental - it&apos;s biological.</p>
+          <p>
+            Neurotransmitters, stress response, and cognitive load all influence how you react in
+            the moment.
+          </p>
+          <p>
+            We focus on clean, well-researched ingredients that support impulse regulation, stress
+            resilience, and mental clarity.
+          </p>
+          <p>Not to override your behavior - but to support it.</p>
+        </motion.div>
+        <div className="ingredient-preview-grid">
+          {ingredients.map(({ icon: Icon, title, text }) => (
+            <Card key={title} title={title} text={text} icon={<Icon />} />
+          ))}
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function HomeExpertise() {
+  return (
+    <Section id="science" tone="dark" className="home-expertise">
+      <motion.div className="home-copy-block dark-heading" {...fadeUp}>
+        <SectionLabel>Built From Systems Thinking</SectionLabel>
+        <h2>Small inputs drive large outcomes.</h2>
+        <p>
+          PTRN Labs was founded on years of experience building systems that influence behavior at
+          scale.
+        </p>
+        <p>
+          From digital platforms to decision engines, we&apos;ve seen how small inputs can shape
+          large outcomes.
+        </p>
+        <p>Now we&apos;re applying that same thinking to something more important: your habits.</p>
+        <p>
+          Because the same principles that shape behavior at scale can help people take control of
+          their own.
+        </p>
+      </motion.div>
+    </Section>
+  );
+}
+
+function HomePrinciples() {
+  return (
+    <Section>
+      <motion.div className="home-copy-block" {...fadeUp}>
+        <h2>What we stand for</h2>
+      </motion.div>
+      <div className="home-card-grid home-card-grid-4">
+        {principleCards.map((card, index) => (
+          <Card key={card.title} title={card.title} text={card.text} index={`0${index + 1}`} />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function HomeOutcome() {
+  return (
+    <Section className="home-outcome">
+      <motion.div className="home-outcome-copy" {...fadeUp}>
+        <SectionLabel>The Outcome</SectionLabel>
+        <h2>Take back control.</h2>
+        <p>
+          This isn&apos;t about becoming perfect.
+          <br />
+          It&apos;s about creating space.
+          <br />
+          Space to pause.
+          <br />
+          Space to think.
+          <br />
+          Space to choose.
+          <br />
+          One decision at a time.
+        </p>
+        <Button href="/reclaim/">Explore Reclaim</Button>
+      </motion.div>
+    </Section>
+  );
+}
+
+function HomeEmailForm() {
+  const [email, setEmail] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    console.log('PTRN Labs early access signup:', email);
+    setSubmitted(true);
+    setEmail('');
+  }
+
+  return (
+    <form className="home-email-form" onSubmit={handleSubmit}>
+      <label className="visually-hidden" htmlFor="home-email">
+        Email address
+      </label>
+      <input
+        id="home-email"
+        type="email"
+        value={email}
+        autoComplete="email"
+        placeholder="Enter your email address"
+        required
+        onChange={(event) => setEmail(event.target.value)}
+      />
+      <button className="button button-dark" type="submit">
+        Join Early Access
+      </button>
+      {submitted && (
+        <p className="form-message form-message-success" role="status">
+          You&apos;re on the list.
+        </p>
+      )}
+    </form>
+  );
+}
+
+function HomeEarlyAccess() {
+  return (
+    <section className="early-access home-early-access" id="early-access">
+      <div className="section-inner">
+        <motion.div className="waitlist-card" {...fadeUp}>
+          <h2>Join PTRN Labs</h2>
+          <p>Be the first to experience what we&apos;re building.</p>
+          <HomeEmailForm />
+          <small>No spam. Just launch updates and early access.</small>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function HomeFooter() {
+  return (
+    <footer className="footer">
+      <div className="section-inner">
+        <div className="footer-top">
+          <HomeLogo />
+          <nav aria-label="Footer navigation">
+            {[...homeNavItems, { label: 'Contact', href: '#early-access' }].map((item) => (
+              <a href={item.href} key={item.label}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+        <p>
+          *These statements have not been evaluated by the Food and Drug Administration. This
+          product is not intended to diagnose, treat, cure, or prevent any disease.
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+function HomePage() {
+  return (
+    <>
+      <HomeHeader />
+      <main>
+        <HomeHero />
+        <HomeBelief />
+        <HomeApproach />
+        <HomeNaturalSupport />
+        <HomeExpertise />
+        <HomePrinciples />
+        <HomeOutcome />
+        <HomeEarlyAccess />
+      </main>
+      <HomeFooter />
+    </>
+  );
 }
 
 function Hero({ onJoinClick }: { onJoinClick: () => void }) {
@@ -515,7 +914,12 @@ function Footer() {
 }
 
 function App() {
+  const isReclaimPage = window.location.pathname.startsWith('/reclaim');
   const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
+
+  if (!isReclaimPage) {
+    return <HomePage />;
+  }
 
   return (
     <>
@@ -536,3 +940,5 @@ function App() {
 }
 
 export default App;
+
+

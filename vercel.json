@@ -1,9 +1,8 @@
 {
-  "redirects": [
+  "rewrites": [
     {
-      "source": "/",
-      "destination": "/reclaim/",
-      "permanent": true
+      "source": "/reclaim/:path*",
+      "destination": "/index.html"
     }
   ]
 }
