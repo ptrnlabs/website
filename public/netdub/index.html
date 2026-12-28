@@ -857,46 +857,48 @@
         statusPill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
       }
     }
+async function fetchLiveShows(query = '') {
+  if (!workerUrl) return;
+  setSourceBadge('loading', catalogData.length);
 
-    async function fetchLiveShows(query = '') {
-      if (!workerUrl) return;
-      setSourceBadge('loading', catalogData.length);
+  try {
+    const params = new URLSearchParams({ v: '3' });
+    if (query.trim()) params.set('q', query.trim());
+    if (state.typeFilter === 'Movie') params.set('type', 'movie');
+    if (state.typeFilter === 'Series') params.set('type', 'series');
 
-      try {
-        const separator = workerUrl.includes('?') ? '&' : '?';
-        const endpoint = query.trim()
-          ? `${workerUrl}${separator}q=${encodeURIComponent(query.trim())}&v=2`
-          : `${workerUrl}${separator}v=2`;
+    const separator = workerUrl.includes('?') ? '&' : '?';
+    const endpoint = `${workerUrl}${separator}${params.toString()}`;
 
-        const res = await fetch(endpoint);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const res = await fetch(endpoint);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-        const data = await res.json();
-        const items = Array.isArray(data) ? data : (data.shows || []);
-        if (!items.length) {
-          if (query.trim()) {
-            catalogData = [];
-            setSourceBadge('live', 0);
-            render();
-            return;
-          }
-          throw new Error('Empty catalog response');
-        }
-
-        catalogData = items.map(mapApiShow);
-        setSourceBadge('live', catalogData.length);
+    const data = await res.json();
+    const items = Array.isArray(data) ? data : (data.shows || []);
+    if (!items.length) {
+      if (query.trim() || state.typeFilter !== 'all') {
+        catalogData = [];
+        setSourceBadge('live', 0);
         render();
-      } catch (err) {
-        console.warn('NetDub API fallback to demo catalog:', err);
-        if (!query.trim()) {
-          catalogData = [...DEMO_CATALOG];
-          setSourceBadge('demo', catalogData.length);
-          render();
-        } else {
-          showToast('Live search failed — showing local matches', 'amber');
-        }
+        return;
       }
+      throw new Error('Empty catalog response');
     }
+
+    catalogData = items.map(mapApiShow);
+    setSourceBadge('live', catalogData.length);
+    render();
+  } catch (err) {
+    console.warn('NetDub API fallback to demo catalog:', err);
+    if (!query.trim()) {
+      catalogData = [...DEMO_CATALOG];
+      setSourceBadge('demo', catalogData.length);
+      render();
+    } else {
+      showToast('Live search failed — showing local matches', 'amber');
+    }
+  }
+}
 
     // Helpers
     function hasEnglishDub(item) {
@@ -1403,9 +1405,13 @@
 
     document.getElementById('type-filter').addEventListener('change', (e) => {
       state.typeFilter = e.target.value;
-      render();
+      if (workerUrl) {
+        fetchLiveShows(state.search);
+      } else {
+        render();
+      }
     });
-
+    
     document.getElementById('sort-filter').addEventListener('change', (e) => {
       state.sortFilter = e.target.value;
       render();
