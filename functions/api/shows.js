@@ -25,27 +25,12 @@ export async function onRequest(context) {
     return new Response(null, { headers: corsHeaders() });
   }
 
-const query = (url.searchParams.get("q") || "").trim();
-const country = (url.searchParams.get("country") || "us").toLowerCase();
-const lang = (url.searchParams.get("lang") || "").trim().toLowerCase();
-const rawType = (url.searchParams.get("type") || "").trim().toLowerCase();
-const showType = rawType === "movie" || rawType === "series" ? rawType : "";
-const isRaw = url.searchParams.get("raw") === "1";
-
-const cache = caches.default;
-const cacheKey = new Request(url.toString(), request);
-if (!isRaw) {
-  const cached = await cache.match(cacheKey);
-  if (cached) return cached;
-}
-
-const baseUrl = "https://api.movieofthenight.com/v4";
-const langParam = lang ? `&show_original_language=${encodeURIComponent(lang)}` : "";
-const typeParam = showType ? `&show_type=${encodeURIComponent(showType)}` : "";
-
-const apiUrl = query
-  ? `${baseUrl}/shows/search/title?title=${encodeURIComponent(query)}&country=${country}${typeParam}&output_language=en`
-  : `${baseUrl}/shows/search/filters?catalogs=netflix&country=${country}&order_by=popularity_1year&output_language=en${langParam}${typeParam}`;
+  const query = (url.searchParams.get("q") || "").trim();
+  const country = (url.searchParams.get("country") || "us").toLowerCase();
+  const lang = (url.searchParams.get("lang") || "").trim().toLowerCase();
+  const rawType = (url.searchParams.get("type") || "").trim().toLowerCase();
+  const showType = rawType === "movie" || rawType === "series" ? rawType : "";
+  const isRaw = url.searchParams.get("raw") === "1";
 
   const cache = caches.default;
   const cacheKey = new Request(url.toString(), request);
@@ -56,9 +41,11 @@ const apiUrl = query
 
   const baseUrl = "https://api.movieofthenight.com/v4";
   const langParam = lang ? `&show_original_language=${encodeURIComponent(lang)}` : "";
+  const typeParam = showType ? `&show_type=${encodeURIComponent(showType)}` : "";
+
   const apiUrl = query
-    ? `${baseUrl}/shows/search/title?title=${encodeURIComponent(query)}&country=${country}&show_type=series&output_language=en`
-    : `${baseUrl}/shows/search/filters?catalogs=netflix&country=${country}&order_by=popularity_1year&output_language=en${langParam}`;
+    ? `${baseUrl}/shows/search/title?title=${encodeURIComponent(query)}&country=${country}${typeParam}&output_language=en`
+    : `${baseUrl}/shows/search/filters?catalogs=netflix&country=${country}&order_by=popularity_1year&output_language=en${langParam}${typeParam}`;
 
   try {
     const apiRes = await fetch(apiUrl, {
@@ -187,27 +174,3 @@ async function enrichWithTmdb(shows, env) {
   return Promise.all(
     shows.map(async (show) => {
       if (show.originalLanguage !== "UNKNOWN") return show;
-      const lang = await fetchTmdbOriginalLanguage(show, env.TMDB_TOKEN);
-      return { ...show, originalLanguage: lang };
-    })
-  );
-}
-
-function corsHeaders() {
-  return {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type"
-  };
-}
-
-function jsonResponse(data, status = 200, extraHeaders = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "Content-Type": "application/json",
-      ...corsHeaders(),
-      ...extraHeaders
-    }
-  });
-}
