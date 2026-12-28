@@ -44,7 +44,6 @@
     return jsonResponse({ error: err.message }, 500);
   }
 }
-
 function normalizeShow(show) {
   const netflix = show.streamingOptions?.us?.find(
     (opt) => opt.service?.id === "netflix"
@@ -68,12 +67,20 @@ function normalizeShow(show) {
     });
   }
 
+  // Check common field names returned by Streaming Availability API variants
+  const rawLang =
+    show.originalLanguage ||
+    show.original_language ||
+    (Array.isArray(show.originalLanguages) ? show.originalLanguages[0] : "") ||
+    show.language ||
+    "";
+
   return {
     id: show.id,
     title: show.title,
     type: show.showType === "movie" ? "Movie" : "Series",
     year: show.releaseYear || show.firstAirYear || "",
-    originalLanguage: (show.originalLanguage || "unknown").toUpperCase(),
+    originalLanguage: rawLang ? String(rawLang).toUpperCase() : "UNKNOWN",
     dubs: Array.from(audioSet),
     subtitles: Array.from(subSet),
     genres: (show.genres || []).map((g) => g.name),
