@@ -1,4 +1,23 @@
- export async function onRequest(context) {
+const ISO_3_TO_2 = {
+  ENG: "EN", KOR: "KO", SPA: "ES", FRA: "FR", FRE: "FR",
+  JPN: "JA", DEU: "DE", GER: "DE", ITA: "IT", POR: "PT",
+  HIN: "HI", TEL: "TE", TAM: "TA", ZHO: "ZH", CHI: "ZH",
+  SWE: "SV", NOR: "NO", NOB: "NO", NNO: "NO", DAN: "DA",
+  TUR: "TR", POL: "PL", RUS: "RU", ARA: "AR", CES: "CS",
+  CZE: "CS", FIN: "FI", ELL: "EL", GRE: "EL", HEB: "HE",
+  HRV: "HR", HUN: "HU", IND: "ID", MSA: "MS", NLD: "NL",
+  DUT: "NL", RON: "RO", RUM: "RO", THA: "TH", VIE: "VI",
+  FIL: "TL", TGL: "TL", UKR: "UK", UND: "UN"
+};
+
+function toTwoLetterCode(raw) {
+  if (!raw) return "";
+  const clean = String(raw).trim().toUpperCase();
+  if (clean.length === 2) return clean;
+  return ISO_3_TO_2[clean] || clean;
+}
+
+export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
 
@@ -7,12 +26,15 @@
   }
 
   const query = (url.searchParams.get("q") || "").trim();
-  const country = url.searchParams.get("country") || "us";
+  const country = (url.searchParams.get("country") || "us").toLowerCase();
+  const isRaw = url.searchParams.get("raw") === "1";
 
   const cache = caches.default;
   const cacheKey = new Request(url.toString(), request);
-  const cached = await cache.match(cacheKey);
-  if (cached) return cached;
+  if (!isRaw) {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+  }
 
   const baseUrl = "https://api.movieofthenight.com/v4";
   const apiUrl = query
@@ -32,7 +54,15 @@
 
     const raw = await apiRes.json();
     const items = Array.isArray(raw) ? raw : (raw.shows || []);
-    const normalized = items.map(normalizeShow);
+
+    if (isRaw) {
+      return jsonResponse({
+        keys: Object.keys(items[0] || {}),
+        first: items[0] || null
+      });
+    }
+
+    const normalized = items.map((show) => normalizeShow(show, country));
 
     const response = jsonResponse({ shows: normalized }, 200, {
       "Cache-Control": "public, max-age=43200" // 12 hours
@@ -44,25 +74,25 @@
     return jsonResponse({ error: err.message }, 500);
   }
 }
-function normalizeShow(show) {
-  const netflix = show.streamingOptions?.us?.find(
-    (opt) => opt.service?.id === "netflix"
-  );
+
+function normalizeShow(show, country = "us") {
+  const options =
+    show.streamingOptions?.[country] ||
+    show.streamingOptions?.us ||
+    [];
+  const netflix = options.find((opt) => opt.service?.id === "netflix");
 
   const audioSet = new Set();
   const subSet = new Set();
 
   if (netflix) {
     (netflix.audios || []).forEach((a) => {
-      if (a.language) audioSet.add(a.language.toUpperCase());
+      if (a.language) audioSet.add(toTwoLetterCode(a.language));
     });
     (netflix.subtitles || []).forEach((s) => {
       if (s.locale?.language) {
-        subSet.add(
-          s.closedCaptions
-            ? `${s.locale.language.toUpperCase()} (CC)`
-            : s.locale.language.toUpperCase()
-        );
+        const code = toTwoLetterCode(s.locale.language);
+        subSet.add(s.closedCaptions ? `${code} (CC)` : code);
       }
     });
   }
@@ -75,12 +105,14 @@ function normalizeShow(show) {
     show.language ||
     "";
 
+  const normalizedLang = toTwoLetterCode(rawLang);
+
   return {
     id: show.id,
     title: show.title,
     type: show.showType === "movie" ? "Movie" : "Series",
     year: show.releaseYear || show.firstAirYear || "",
-    originalLanguage: rawLang ? String(rawLang).toUpperCase() : "UNKNOWN",
+    originalLanguage: normalizedLang || "UNKNOWN",
     dubs: Array.from(audioSet),
     subtitles: Array.from(subSet),
     genres: (show.genres || []).map((g) => g.name),
