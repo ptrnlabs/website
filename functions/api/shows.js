@@ -20,10 +20,6 @@ function toTwoLetterCode(raw) {
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  const query = (url.searchParams.get("q") || "").trim();
-  const country = (url.searchParams.get("country") || "us").toLowerCase();
-  const lang = (url.searchParams.get("lang") || "").trim().toLowerCase(); // e.g. en, ko, es, de, fr, ja
-  const isRaw = url.searchParams.get("raw") === "1";
 
   if (request.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders() });
@@ -31,6 +27,7 @@ export async function onRequest(context) {
 
   const query = (url.searchParams.get("q") || "").trim();
   const country = (url.searchParams.get("country") || "us").toLowerCase();
+  const lang = (url.searchParams.get("lang") || "").trim().toLowerCase();
   const isRaw = url.searchParams.get("raw") === "1";
 
   const cache = caches.default;
@@ -66,11 +63,12 @@ export async function onRequest(context) {
         first: items[0] || null
       });
     }
-    
-    const normalized = items.map((show) => normalizeShow(show, country, lang));
 
-    const response = jsonResponse({ shows: normalized }, 200, {
-      "Cache-Control": "public, max-age=43200" // 12 hours
+    const normalized = items.map((show) => normalizeShow(show, country, lang));
+    const enriched = await enrichWithTmdb(normalized, env);
+
+    const response = jsonResponse({ shows: enriched }, 200, {
+      "Cache-Control": "public, max-age=43200"
     });
 
     context.waitUntil(cache.put(cacheKey, response.clone()));
@@ -80,7 +78,7 @@ export async function onRequest(context) {
   }
 }
 
-function normalizeShow(show, country = "us") {
+function normalizeShow(show, country = "us", requestedLang = "") {
   const options =
     show.streamingOptions?.[country] ||
     show.streamingOptions?.us ||
@@ -102,7 +100,6 @@ function normalizeShow(show, country = "us") {
     });
   }
 
-  // Check common field names returned by Streaming Availability API variants
   const rawLang =
     show.originalLanguage ||
     show.original_language ||
@@ -131,6 +128,52 @@ function normalizeShow(show, country = "us") {
       "",
     link: netflix?.link || ""
   };
+}
+
+async function fetchTmdbOriginalLanguage(show, tmdbToken) {
+  if (!tmdbToken || !show.title) return "UNKNOWN";
+
+  const isMovie = show.type === "Movie";
+  const endpoint = isMovie ? "movie" : "tv";
+  const yearParam = show.year
+    ? isMovie
+      ? `&year=${encodeURIComponent(show.year)}`
+      : `&first_air_date_year=${encodeURIComponent(show.year)}`
+    : "";
+
+  const tmdbUrl = `https://api.themoviedb.org/3/search/${endpoint}?query=${encodeURIComponent(
+    show.title
+  )}${yearParam}&include_adult=false&language=en-US&page=1`;
+
+  try {
+    const res = await fetch(tmdbUrl, {
+      headers: {
+        Authorization: `Bearer ${tmdbToken}`,
+        accept: "application/json"
+      }
+    });
+    if (!res.ok) return "UNKNOWN";
+
+    const data = await res.json();
+    const match = data.results?.[0];
+    return match?.original_language
+      ? String(match.original_language).toUpperCase()
+      : "UNKNOWN";
+  } catch {
+    return "UNKNOWN";
+  }
+}
+
+async function enrichWithTmdb(shows, env) {
+  if (!env.TMDB_TOKEN) return shows;
+
+  return Promise.all(
+    shows.map(async (show) => {
+      if (show.originalLanguage !== "UNKNOWN") return show;
+      const lang = await fetchTmdbOriginalLanguage(show, env.TMDB_TOKEN);
+      return { ...show, originalLanguage: lang };
+    })
+  );
 }
 
 function corsHeaders() {
