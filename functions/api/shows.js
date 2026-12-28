@@ -20,6 +20,10 @@ function toTwoLetterCode(raw) {
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
+  const query = (url.searchParams.get("q") || "").trim();
+  const country = (url.searchParams.get("country") || "us").toLowerCase();
+  const lang = (url.searchParams.get("lang") || "").trim().toLowerCase(); // e.g. en, ko, es, de, fr, ja
+  const isRaw = url.searchParams.get("raw") === "1";
 
   if (request.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders() });
@@ -37,9 +41,10 @@ export async function onRequest(context) {
   }
 
   const baseUrl = "https://api.movieofthenight.com/v4";
+  const langParam = lang ? `&show_original_language=${encodeURIComponent(lang)}` : "";
   const apiUrl = query
     ? `${baseUrl}/shows/search/title?title=${encodeURIComponent(query)}&country=${country}&show_type=series&output_language=en`
-    : `${baseUrl}/shows/search/filters?catalogs=netflix&country=${country}&order_by=popularity_1year&output_language=en`;
+    : `${baseUrl}/shows/search/filters?catalogs=netflix&country=${country}&order_by=popularity_1year&output_language=en${langParam}`;
 
   try {
     const apiRes = await fetch(apiUrl, {
@@ -61,8 +66,8 @@ export async function onRequest(context) {
         first: items[0] || null
       });
     }
-
-    const normalized = items.map((show) => normalizeShow(show, country));
+    
+    const normalized = items.map((show) => normalizeShow(show, country, lang));
 
     const response = jsonResponse({ shows: normalized }, 200, {
       "Cache-Control": "public, max-age=43200" // 12 hours
@@ -103,6 +108,7 @@ function normalizeShow(show, country = "us") {
     show.original_language ||
     (Array.isArray(show.originalLanguages) ? show.originalLanguages[0] : "") ||
     show.language ||
+    requestedLang ||
     "";
 
   const normalizedLang = toTwoLetterCode(rawLang);
