@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetDub — Netflix Native Language, Dub & Sub Inspector | ptrnlabs.com</title>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0b0d12',
+            slatecard: '#131720',
+            slatehover: '#191f2c',
+            crimson: '#e50914',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0d12;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0d12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #273042;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4861;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-crimson/40 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-800/95 border border-slate-600/80 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 backdrop-blur-md">
+      <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toast-msg" class="text-sm font-medium">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Brand -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="resetAllFilters()">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-crimson to-rose-700 flex items-center justify-center shadow-lg shadow-crimson/20">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold tracking-wider uppercase text-slate-400">ptrnlabs</span>
+                <span class="text-slate-600">/</span>
+                <span class="text-lg font-extrabold tracking-tight text-white">Net<span class="text-crimson">Dub</span></span>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-tight">Netflix Native Language, Dub & Subtitle Inspector</p>
+            </div>
+          </div>
+
+          <!-- Mobile Actions -->
+          <div class="flex md:hidden items-center gap-2">
+            <button onclick="openWatchlistFilter()" id="watchlist-btn-mobile" class="relative p-2.5 rounded-xl bg-slatecard border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span id="watchlist-count-mobile" class="absolute -top-1.5 -right-1.5 bg-crimson text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
+            </button>
+            <button onclick="openApiModal()" class="p-2.5 rounded-xl bg-slatecard border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition" title="Live API Setup">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="flex-1 max-w-2xl">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Search title, director, cast, or language (e.g. Dark, Korean, Narcos)..."
+              class="w-full bg-slatecard border border-slate-800 focus:border-slate-500 rounded-xl pl-11 pr-10 py-2.5 text-sm text-white placeholder-slate-400 outline-none transition shadow-inner"
+            />
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Desktop Actions -->
+        <div class="hidden md:flex items-center gap-2.5">
+          <button onclick="openWatchlistFilter()" id="watchlist-btn" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slatecard border border-slate-800 text-sm font-medium text-slate-200 hover:bg-slatehover hover:border-slate-700 transition">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            <span>Watchlist</span>
+            <span id="watchlist-count" class="bg-slate-800 text-slate-200 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+          </button>
+
+          <button onclick="openApiModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slatecard border border-slate-800 text-sm font-medium text-slate-200 hover:bg-slatehover hover:border-slate-700 transition">
+            <span id="api-mode-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Live API Setup</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Filter Controls Panel -->
+    <section class="bg-slatecard/90 border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+      <!-- Top Row: Native Language Pills -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Native / Original Language</span>
+          <!-- Quick One-Click Toggle -->
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-900/90 border border-slate-700/80 hover:border-emerald-500/60 px-3 py-1.5 rounded-xl transition">
+            <input type="checkbox" id="hide-foreign-toggle" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-emerald-500"></div>
+            <span class="text-xs font-semibold text-slate-200">Hide Non-English Originals</span>
+          </label>
+        </div>
+
+        <div id="lang-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Bottom Row: Dropdowns / Secondary Filters -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-800/80">
+        <!-- Dub Filter -->
+        <div>
+          <label for="dub-filter" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Audio Dubs</label>
+          <select id="dub-filter" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-slate-500 transition">
+            <option value="any">Any Audio Option</option>
+            <option value="has_en_dub">Has English Dub</option>
+            <option value="no_en_dub">No English Dub (Sub-Only)</option>
+          </select>
+        </div>
+
+        <!-- Subtitle Filter -->
+        <div>
+          <label for="sub-filter" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Subtitles / CC</label>
+          <select id="sub-filter" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-slate-500 transition">
+            <option value="any">Any Subtitle Option</option>
+            <option value="en_sub">English Subtitles</option>
+            <option value="en_cc">English CC (Closed Captions)</option>
+          </select>
+        </div>
+
+        <!-- Content Type Filter -->
+        <div>
+          <label for="type-filter" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Content Type</label>
+          <select id="type-filter" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-slate-500 transition">
+            <option value="all">All (Series & Movies)</option>
+            <option value="Series">Series Only</option>
+            <option value="Movie">Movies Only</option>
+          </select>
+        </div>
+
+        <!-- Sort / Reset -->
+        <div class="flex items-end gap-2">
+          <div class="flex-1">
+            <label for="sort-filter" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Sort By</label>
+            <select id="sort-filter" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-slate-500 transition">
+              <option value="rating_desc">Highest Rated</option>
+              <option value="year_desc">Newest First</option>
+              <option value="title_asc">Title (A–Z)</option>
+            </select>
+          </div>
+          <button onclick="resetAllFilters()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition h-[38px]" title="Reset all filters">
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <h2 class="text-sm font-semibold text-white">
+          Showing <span id="stat-total" class="text-crimson font-extrabold">0</span> titles
+        </h2>
+        <span id="watchlist-active-pill" class="hidden inline-flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+          Watchlist Filter Active
+          <button onclick="toggleWatchlistOnly(false)" class="hover:text-white">&times;</button>
+        </span>
+        <span id="data-source-badge" class="inline-flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/80 text-slate-300 text-[11px] font-medium px-2.5 py-0.5 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          Demo Catalog (16 Titles)
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap text-xs font-semibold">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="stat-en">0</span> Native English
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="stat-dub">0</span> Foreign • EN Dub
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          <span id="stat-sub">0</span> Foreign • Sub-Only
+        </span>
+      </div>
+    </section>
+
+    <!-- Title Grid -->
+    <section id="titles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <!-- Cards rendered by JS -->
+    </section>
+
+    <!-- Empty State -->
+    <section id="empty-state" class="hidden py-20 text-center bg-slatecard/50 border border-slate-800/80 rounded-2xl">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-400">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-white mb-1">No matching titles found</h3>
+      <p class="text-sm text-slate-400 max-w-md mx-auto mb-5">Try loosening your native language, dub, or subtitle filters to see more shows and movies.</p>
+      <button onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-crimson hover:bg-rose-700 text-white text-sm font-semibold transition shadow-lg shadow-crimson/20">
+        Reset All Filters
+      </button>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-obsidian/80 py-6 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>© <span id="year-now"></span> <span class="text-slate-300 font-semibold">ptrnlabs.com</span> — NetDub. Independent streaming companion tool.</p>
+      <p>Not affiliated with Netflix, Inc. Designed for Cloudflare Pages + GitHub deployment.</p>
+    </div>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-slatecard border border-slate-700/80 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative animate-fade-in">
+      <!-- Close Button -->
+      <button onclick="closeDetailModal()" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-slate-200 flex items-center justify-center border border-slate-700 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div id="detail-modal-content">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Live API Setup Modal -->
+  <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-slatecard border border-slate-700/80 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative p-6 sm:p-7 space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-crimson">ptrnlabs.com Architecture</span>
+          <h2 class="text-xl font-extrabold text-white mt-0.5">Live API Setup (Cloudflare Worker)</h2>
+          <p class="text-sm text-slate-400 mt-1">Keep your Streaming Availability API key secret by proxying requests through a free Cloudflare Worker.</p>
+        </div>
+        <button onclick="closeApiModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Endpoint Input -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <label for="worker-url-input" class="text-xs font-bold uppercase tracking-wider text-slate-300">Cloudflare Worker Endpoint URL</label>
+          <span id="worker-status-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Demo Mode</span>
+        </div>
+        <input
+          id="worker-url-input"
+          type="url"
+          placeholder="https://api.ptrnlabs.com/netflix-catalog"
+          class="w-full bg-slatecard border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-500"
+        />
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="saveWorkerEndpoint()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            Save & Test Live Endpoint
+          </button>
+          <button onclick="clearWorkerEndpoint()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+            Revert to Demo Catalog
+          </button>
+        </div>
+      </div>
+
+      <!-- Step-by-step Guide -->
+      <div class="space-y-3 text-sm text-slate-300">
+        <h3 class="text-sm font-bold text-white">How to deploy on your ptrnlabs.com stack:</h3>
+        <ol class="list-decimal list-inside space-y-2 text-xs text-slate-300 leading-relaxed">
+          <li>Push this <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-300">index.html</code> to your GitHub repo and connect it to <strong>Cloudflare Pages</strong>.</li>
+          <li>Point your custom domain <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-300">www.ptrnlabs.com</code> to the Pages project in Cloudflare DNS.</li>
+          <li>Create a <strong>Cloudflare Worker</strong> storing your RapidAPI key for <em>Streaming Availability API</em> as an encrypted secret (<code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">API_KEY</code>).</li>
+          <li>Return normalized JSON matching our card schema (<code class="bg-slate-800 px-1.5 py-0.5 rounded text-slate-200">title, year, type, nativeLang, nativeCode, audioDubs[], subtitles[], backdropUrl</code>). Note: The Streaming Availability API returns real widescreen show screenshots via <code class="bg-slate-800 px-1.5 py-0.5 rounded text-sky-300">imageSet.horizontalBackdrop</code>.</li>
+        </ol>
+      </div>
+
+      <!-- Sample Worker Code -->
+      <div class="bg-obsidian border border-slate-800 rounded-xl overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800">
+          <span class="text-[11px] font-mono text-slate-400">worker.js (Cloudflare Worker starter)</span>
+          <button onclick="copyWorkerSnippet()" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">Copy Code</button>
+        </div>
+        <pre id="worker-code-snippet" class="p-4 text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">export default {
+  async fetch(request, env) {
+    const res = await fetch(
+      "https://streaming-availability.p.rapidapi.com/shows/search/filters?country=us&catalogs=netflix",
+      { headers: { "X-RapidAPI-Key": env.API_KEY, "X-RapidAPI-Host": "streaming-availability.p.rapidapi.com" } }
+    );
+    const data = await res.json();
+    return new Response(JSON.stringify(data), {
+      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "https://www.ptrnlabs.com" }
+    });
+  }
+};</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // 1. Rich Realistic Netflix Catalog Data (16 titles)
+    const DEMO_CATALOG = [
+      {
+        id: 'stranger-things',
+        title: 'Stranger Things',
+        year: 2016,
+        type: 'Series',
+        genre: 'Sci-Fi • Horror',
+        rating: '8.7',
+        nativeLang: 'English',
+        nativeCode: 'EN',
+        flag: '🇺🇸',
+        category: 'English',
+        director: 'The Duffer Brothers',
+        cast: 'Millie Bobby Brown, Finn Wolfhard, David Harbour',
+        synopsis: 'When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl.',
+        confidence: 'Verified Original Production Language (US/English). All dialogue recorded natively on set.',
+        audioDubs: ['English (Original)', 'Spanish', 'French', 'German', 'Portuguese', 'Japanese'],
+        subtitles: ['English', 'English [CC]', 'Spanish', 'French', 'German', 'Korean'],
+        backdropUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-red-900 via-slate-900 to-black',
+        posterAccent: 'text-red-400',
+        netflixUrl: 'https://www.netflix.com/title/80057281'
+      },
+      {
+        id: 'squid-game',
+        title: 'Squid Game',
+        year: 2021,
+        type: 'Series',
+        genre: 'Thriller • Drama',
+        rating: '8.0',
+        nativeLang: 'Korean',
+        nativeCode: 'KO',
+        flag: '🇰🇷',
+        category: 'Korean',
+        director: 'Hwang Dong-hyuk',
+        cast: 'Lee Jung-jae, Park Hae-soo, Jung Ho-yeon',
+        synopsis: 'Hundreds of cash-strapped players accept a strange invitation to compete in children’s games. Inside, a tempting prize awaits with deadly high stakes.',
+        confidence: 'Original Korean production. English dub is available, though original KO audio with EN subs is widely recommended.',
+        audioDubs: ['Korean (Original)', 'English', 'Spanish', 'French', 'German', 'Hindi'],
+        subtitles: ['Korean', 'English', 'English [CC]', 'Spanish', 'French', 'German'],
+        backdropUrl: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-pink-900 via-emerald-950 to-slate-950',
+        posterAccent: 'text-pink-400',
+        netflixUrl: 'https://www.netflix.com/title/81040344'
+      },
+      {
+        id: 'dark',
+        title: 'Dark',
+        year: 2017,
+        type: 'Series',
+        genre: 'Sci-Fi • Mystery',
+        rating: '8.7',
+        nativeLang: 'German',
+        nativeCode: 'DE',
+        flag: '🇩🇪',
+        category: 'German',
+        director: 'Baran bo Odar',
+        cast: 'Louis Hofmann, Karoline Eichhorn, Lisa Vicari',
+        synopsis: 'A missing child sets four families on a frantic hunt for answers as they unearth a mind-bending mystery that spans three generations.',
+        confidence: 'Original German production filmed in Berlin. Both English dub and English [CC] subtitles are included.',
+        audioDubs: ['German (Original)', 'English', 'Spanish', 'French', 'Italian'],
+        subtitles: ['German', 'English', 'English [CC]', 'Spanish', 'French'],
+        backdropUrl: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-amber-900/90 via-stone-900 to-black',
+        posterAccent: 'text-amber-400',
+        netflixUrl: 'https://www.netflix.com/title/80100172'
+      },
+      {
+        id: 'lupin',
+        title: 'Lupin',
+        year: 2021,
+        type: 'Series',
+        genre: 'Crime • Heist',
+        rating: '7.5',
+        nativeLang: 'French',
+        nativeCode: 'FR',
+        flag: '🇫🇷',
+        category: 'French',
+        director: 'George Kay',
+        cast: 'Omar Sy, Ludivine Sagnier, Clotilde Hesme',
+        synopsis: 'Inspired by the adventures of Arsène Lupin, gentleman thief Assane Diop sets out to avenge his father for an injustice inflicted by a wealthy family.',
+        confidence: 'Original French production filmed in Paris. Features a high-budget English dub track.',
+        audioDubs: ['French (Original)', 'English', 'Spanish', 'German', 'Portuguese'],
+        subtitles: ['French', 'English', 'English [CC]', 'Spanish', 'Arabic'],
+        backdropUrl: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-blue-900 via-slate-900 to-zinc-950',
+        posterAccent: 'text-blue-300',
+        netflixUrl: 'https://www.netflix.com/title/80994082'
+      },
+      {
+        id: 'money-heist',
+        title: 'Money Heist (La Casa de Papel)',
+        year: 2017,
+        type: 'Series',
+        genre: 'Crime • Action',
+        rating: '8.2',
+        nativeLang: 'Spanish',
+        nativeCode: 'ES',
+        flag: '🇪🇸',
+        category: 'Spanish',
+        director: 'Álex Pina',
+        cast: 'Úrsula Corberó, Álvaro Morte, Itziar Ituño',
+        synopsis: 'Eight thieves take hostages and lock themselves in the Royal Mint of Spain as a criminal mastermind manipulates the police to carry out his plan.',
+        confidence: 'Original Spanish production. English dub and English subtitles are both available.',
+        audioDubs: ['Spanish (Original)', 'English', 'French', 'German', 'Italian'],
+        subtitles: ['Spanish', 'English', 'English [CC]', 'French', 'Portuguese'],
+        backdropUrl: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-rose-900 via-red-950 to-black',
+        posterAccent: 'text-rose-400',
+        netflixUrl: 'https://www.netflix.com/title/80192098'
+      },
+      {
+        id: 'the-crown',
+        title: 'The Crown',
+        year: 2016,
+        type: 'Series',
+        genre: 'Biography • Drama',
+        rating: '8.6',
+        nativeLang: 'English',
+        nativeCode: 'EN',
+        flag: '🇬🇧',
+        category: 'English',
+        director: 'Peter Morgan',
+        cast: 'Claire Foy, Olivia Colman, Imelda Staunton',
+        synopsis: 'Follows the political rivalries and romance of Queen Elizabeth II’s reign and the events that shaped the second half of the twentieth century.',
+        confidence: 'Verified Original Production Language (UK/English).',
+        audioDubs: ['English (Original)', 'Spanish', 'French', 'German', 'Italian'],
+        subtitles: ['English', 'English [CC]', 'Spanish', 'French', 'German'],
+        backdropUrl: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-yellow-900/80 via-slate-900 to-black',
+        posterAccent: 'text-yellow-300',
+        netflixUrl: 'https://www.netflix.com/title/80025678'
+      },
+      {
+        id: 'ozark',
+        title: 'Ozark',
+        year: 2017,
+        type: 'Series',
+        genre: 'Crime • Drama',
+        rating: '8.5',
+        nativeLang: 'English',
+        nativeCode: 'EN',
+        flag: '🇺🇸',
+        category: 'English',
+        director: 'Bill Dubuque',
+        cast: 'Jason Bateman, Laura Linney, Julia Garner',
+        synopsis: 'A financial advisor drags his family from Chicago to the Missouri Ozarks, where he must launder money to appease a drug boss.',
+        confidence: 'Verified Original Production Language (US/English).',
+        audioDubs: ['English (Original)', 'Spanish', 'French', 'Portuguese'],
+        subtitles: ['English', 'English [CC]', 'Spanish', 'French'],
+        backdropUrl: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-cyan-950 via-slate-900 to-black',
+        posterAccent: 'text-cyan-300',
+        netflixUrl: 'https://www.netflix.com/title/80117552'
+      },
+      {
+        id: 'beef',
+        title: 'Beef',
+        year: 2023,
+        type: 'Series',
+        genre: 'Comedy • Drama',
+        rating: '8.0',
+        nativeLang: 'English',
+        nativeCode: 'EN',
+        flag: '🇺🇸',
+        category: 'English',
+        director: 'Lee Sung Jin',
+        cast: 'Steven Yeun, Ali Wong, Joseph Lee',
+        synopsis: 'A road rage incident between two strangers—a failing contractor and an unfulfilled entrepreneur—sparks a feud that brings out their darkest impulses.',
+        confidence: 'Verified Original Production Language (US/English, with brief Korean dialogue).',
+        audioDubs: ['English (Original)', 'Spanish', 'French', 'Korean'],
+        subtitles: ['English', 'English [CC]', 'Korean', 'Spanish'],
+        backdropUrl: 'https://images.unsplash.com/photo-1494522855154-9297ac14b55f?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-orange-900/90 via-zinc-900 to-black',
+        posterAccent: 'text-orange-300',
+        netflixUrl: 'https://www.netflix.com/title/81447461'
+      },
+      {
+        id: 'wednesday',
+        title: 'Wednesday',
+        year: 2022,
+        type: 'Series',
+        genre: 'Fantasy • Comedy',
+        rating: '8.1',
+        nativeLang: 'English',
+        nativeCode: 'EN',
+        flag: '🇺🇸',
+        category: 'English',
+        director: 'Tim Burton',
+        cast: 'Jenna Ortega, Emma Myers, Hunter Doohan',
+        synopsis: 'Smart, sarcastic and a little dead inside, Wednesday Addams investigates a murder spree while making new friends—and foes—at Nevermore Academy.',
+        confidence: 'Verified Original Production Language (US/English).',
+        audioDubs: ['English (Original)', 'Spanish', 'French', 'German', 'Portuguese'],
+        subtitles: ['English', 'English [CC]', 'Spanish', 'French', 'German'],
+        backdropUrl: 'https://images.unsplash.com/photo-1518709594023-6eab9bab7b23?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-purple-950 via-slate-950 to-black',
+        posterAccent: 'text-purple-300',
+        netflixUrl: 'https://www.netflix.com/title/81231974'
+      },
+      {
+        id: 'alice-in-borderland',
+        title: 'Alice in Borderland',
+        year: 2020,
+        type: 'Series',
+        genre: 'Sci-Fi • Thriller',
+        rating: '7.7',
+        nativeLang: 'Japanese',
+        nativeCode: 'JA',
+        flag: '🇯🇵',
+        category: 'Japanese',
+        director: 'Shinsuke Sato',
+        cast: 'Kento Yamazaki, Tao Tsuchiya, Nijirô Murakami',
+        synopsis: 'An aimless gamer and his two friends find themselves in a parallel Tokyo, where they’re forced to compete in a series of sadistic games to survive.',
+        confidence: 'Original Japanese production. English dub and English subtitles are available.',
+        audioDubs: ['Japanese (Original)', 'English', 'Spanish', 'French', 'German'],
+        subtitles: ['Japanese', 'English', 'English [CC]', 'Spanish', 'French'],
+        backdropUrl: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-red-950 via-zinc-900 to-slate-950',
+        posterAccent: 'text-red-300',
+        netflixUrl: 'https://www.netflix.com/title/80200575'
+      },
+      {
+        id: 'narcos',
+        title: 'Narcos',
+        year: 2015,
+        type: 'Series',
+        genre: 'Crime • Biography',
+        rating: '8.8',
+        nativeLang: 'Spanish',
+        nativeCode: 'ES',
+        flag: '🇨🇴',
+        category: 'Spanish',
+        director: 'Chris Brancato',
+        cast: 'Wagner Moura, Pedro Pascal, Boyd Holbrook',
+        synopsis: 'The true story of Colombia’s infamously violent and powerful drug cartels fuels this gritty gangster drama series.',
+        confidence: 'Bilingual production (heavy Spanish dialogue with English narration). No full English dub; relies on English subtitles.',
+        audioDubs: ['Spanish / English (Original)'],
+        subtitles: ['English', 'English [CC]', 'Spanish', 'French', 'Portuguese'],
+        backdropUrl: 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-emerald-950 via-stone-900 to-black',
+        posterAccent: 'text-emerald-300',
+        netflixUrl: 'https://www.netflix.com/title/80025172'
+      },
+      {
+        id: 'the-platform',
+        title: 'The Platform (El Hoyo)',
+        year: 2019,
+        type: 'Movie',
+        genre: 'Sci-Fi • Horror',
+        rating: '7.0',
+        nativeLang: 'Spanish',
+        nativeCode: 'ES',
+        flag: '🇪🇸',
+        category: 'Spanish',
+        director: 'Galder Gaztelu-Urrutia',
+        cast: 'Iván Massagué, Zorion Eguileor, Antonia San Juan',
+        synopsis: 'A vertical prison with one cell per level. Two people per cell. Only one food platform and two minutes per day to feed from up to down.',
+        confidence: 'Original Spanish film. English dub available, alongside standard English subtitles.',
+        audioDubs: ['Spanish (Original)', 'English', 'French', 'German'],
+        subtitles: ['Spanish', 'English', 'English [CC]', 'French'],
+        backdropUrl: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-stone-800 via-zinc-900 to-black',
+        posterAccent: 'text-stone-300',
+        netflixUrl: 'https://www.netflix.com/title/81128579'
+      },
+      {
+        id: 'baby-reindeer',
+        title: 'Baby Reindeer',
+        year: 2024,
+        type: 'Series',
+        genre: 'Drama • Thriller',
+        rating: '7.7',
+        nativeLang: 'English',
+        nativeCode: 'EN',
+        flag: '🇬🇧',
+        category: 'English',
+        director: 'Weronika Tofilska',
+        cast: 'Richard Gadd, Jessica Gunning, Nava Mau',
+        synopsis: 'When a struggling comedian shows one act of kindness to a vulnerable woman, it sparks a suffocating obsession that threatens to wreck both their lives.',
+        confidence: 'Verified Original Production Language (UK/English).',
+        audioDubs: ['English (Original)', 'Spanish', 'French', 'German'],
+        subtitles: ['English', 'English [CC]', 'Spanish', 'French'],
+        backdropUrl: 'https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-teal-950 via-slate-900 to-black',
+        posterAccent: 'text-teal-300',
+        netflixUrl: 'https://www.netflix.com/title/81219887'
+      },
+      {
+        id: 'all-quiet-on-the-western-front',
+        title: 'All Quiet on the Western Front',
+        year: 2022,
+        type: 'Movie',
+        genre: 'War • Drama',
+        rating: '7.8',
+        nativeLang: 'German',
+        nativeCode: 'DE',
+        flag: '🇩🇪',
+        category: 'German',
+        director: 'Edward Berger',
+        cast: 'Felix Kammerer, Albrecht Schuch, Aaron Hilmer',
+        synopsis: 'When 17-year-old Paul joins the Western Front in World War I, his initial excitement is soon shattered by the grim reality of life in the trenches.',
+        confidence: 'Original German Academy Award-winning film. Features a high-quality English dub.',
+        audioDubs: ['German (Original)', 'English', 'Spanish', 'French', 'Italian'],
+        subtitles: ['German', 'English', 'English [CC]', 'Spanish', 'French'],
+        backdropUrl: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-slate-800 via-zinc-900 to-black',
+        posterAccent: 'text-slate-300',
+        netflixUrl: 'https://www.netflix.com/title/81260280'
+      },
+      {
+        id: 'bodies',
+        title: 'Bodies',
+        year: 2023,
+        type: 'Series',
+        genre: 'Crime • Sci-Fi',
+        rating: '7.3',
+        nativeLang: 'English',
+        nativeCode: 'EN',
+        flag: '🇬🇧',
+        category: 'English',
+        director: 'Marco Kreuzpaintner',
+        cast: 'Jacob Fortune-Lloyd, Shira Haas, Stephen Graham',
+        synopsis: 'Four detectives. Four timelines. One body. To save Britain’s future, they’ll need to solve the murder that altered the course of history first.',
+        confidence: 'Verified Original Production Language (UK/English).',
+        audioDubs: ['English (Original)', 'Spanish', 'French', 'German'],
+        subtitles: ['English', 'English [CC]', 'Spanish', 'French'],
+        backdropUrl: 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-indigo-950 via-slate-900 to-black',
+        posterAccent: 'text-indigo-300',
+        netflixUrl: 'https://www.netflix.com/title/81252916'
+      },
+      {
+        id: 'rrr',
+        title: 'RRR',
+        year: 2022,
+        type: 'Movie',
+        genre: 'Action • Epic',
+        rating: '7.8',
+        nativeLang: 'Telugu',
+        nativeCode: 'TE',
+        flag: '🇮🇳',
+        category: 'Nordic/Other',
+        director: 'S. S. Rajamouli',
+        cast: 'N. T. Rama Rao Jr., Ram Charan, Alia Bhatt',
+        synopsis: 'A fearless warrior on a perilous mission comes face to face with a steely cop serving British forces in this epic saga set in pre-independent India.',
+        confidence: 'Original Telugu film. Note: Netflix streams the Hindi dubbed version in many regions with English subtitles.',
+        audioDubs: ['Telugu (Original)', 'Hindi'],
+        subtitles: ['English', 'Hindi', 'Spanish'],
+        backdropUrl: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1200&q=80',
+        posterGradient: 'from-orange-950 via-red-950 to-black',
+        posterAccent: 'text-amber-300',
+        netflixUrl: 'https://www.netflix.com/title/81476453'
+      }
+    ];
+
+    const LANG_PILLS = [
+      { id: 'all', label: 'All Languages' },
+      { id: 'native_en', label: 'Native English' },
+      { id: 'foreign', label: 'Non-English (Foreign)' },
+      { id: 'Korean', label: '🇰🇷 Korean' },
+      { id: 'Spanish', label: '🇪🇸 Spanish' },
+      { id: 'French', label: '🇫🇷 French' },
+      { id: 'Japanese', label: '🇯🇵 Japanese' },
+      { id: 'German', label: '🇩🇪 German' },
+      { id: 'Nordic/Other', label: '🌍 Nordic / Other' }
+    ];
+
+    // State
+    let catalogData = [...DEMO_CATALOG];
+    let state = {
+      search: '',
+      langPill: 'all',
+      hideForeign: false,
+      dubFilter: 'any',
+      subFilter: 'any',
+      typeFilter: 'all',
+      sortFilter: 'rating_desc',
+      watchlistOnly: false
+    };
+
+    let watchlist = JSON.parse(localStorage.getItem('netdub_watchlist') || '[]');
+    let workerUrl = localStorage.getItem('netdub_worker_url') || '';
+
+    // Helpers
+    function hasEnglishDub(item) {
+      if (item.nativeCode === 'EN') return true;
+      return item.audioDubs.some(d => d.toLowerCase() === 'english' || d.toLowerCase().startsWith('english '));
+    }
+
+    function hasEnglishSub(item) {
+      return item.subtitles.some(s => s.toLowerCase().includes('english'));
+    }
+
+    function hasEnglishCC(item) {
+      return item.subtitles.some(s => s.toLowerCase().includes('english [cc]'));
+    }
+
+    function getStatusBadge(item) {
+      if (item.nativeCode === 'EN') {
+        return {
+          text: 'NATIVE ENGLISH',
+          classes: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+        };
+      }
+      if (hasEnglishDub(item)) {
+        return {
+          text: 'FOREIGN • EN DUB',
+          classes: 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+        };
+      }
+      return {
+        text: 'FOREIGN • SUB ONLY',
+        classes: 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+      };
+    }
+
+    function showToast(msg, color = 'emerald') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+      toastMsg.textContent = msg;
+      toastIcon.className = `w-2.5 h-2.5 rounded-full bg-${color}-400`;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2600);
+    }
+
+    function updateWatchlistCount() {
+      const count = watchlist.length;
+      document.getElementById('watchlist-count').textContent = count;
+      const mobileBadge = document.getElementById('watchlist-count-mobile');
+      mobileBadge.textContent = count;
+      mobileBadge.classList.toggle('hidden', count === 0);
+    }
+
+    function toggleWatchlist(id, event) {
+      if (event) event.stopPropagation();
+      const idx = watchlist.indexOf(id);
+      if (idx > -1) {
+        watchlist.splice(idx, 1);
+        showToast('Removed from Watchlist', 'amber');
+      } else {
+        watchlist.push(id);
+        showToast('Saved to Watchlist', 'emerald');
+      }
+      localStorage.setItem('netdub_watchlist', JSON.stringify(watchlist));
+      updateWatchlistCount();
+      render();
+      // Refresh modal button if open
+      const modal = document.getElementById('detail-modal');
+      if (!modal.classList.contains('hidden')) {
+        openDetailModal(id);
+      }
+    }
+
+    function openWatchlistFilter() {
+      toggleWatchlistOnly(!state.watchlistOnly);
+    }
+
+    function toggleWatchlistOnly(val) {
+      state.watchlistOnly = val;
+      document.getElementById('watchlist-active-pill').classList.toggle('hidden', !val);
+      render();
+    }
+
+    // Filtering & Sorting
+    function getFilteredTitles() {
+      return catalogData.filter(item => {
+        // Watchlist filter
+        if (state.watchlistOnly && !watchlist.includes(item.id)) return false;
+
+        // Hide foreign quick toggle
+        if (state.hideForeign && item.nativeCode !== 'EN') return false;
+
+        // Native language pills
+        if (state.langPill === 'native_en' && item.nativeCode !== 'EN') return false;
+        if (state.langPill === 'foreign' && item.nativeCode === 'EN') return false;
+        if (!['all', 'native_en', 'foreign'].includes(state.langPill) && item.category !== state.langPill) return false;
+
+        // Dub filter
+        if (state.dubFilter === 'has_en_dub' && !hasEnglishDub(item)) return false;
+        if (state.dubFilter === 'no_en_dub' && hasEnglishDub(item)) return false;
+
+        // Subtitle filter
+        if (state.subFilter === 'en_sub' && !hasEnglishSub(item)) return false;
+        if (state.subFilter === 'en_cc' && !hasEnglishCC(item)) return false;
+
+        // Type filter
+        if (state.typeFilter !== 'all' && item.type !== state.typeFilter) return false;
+
+        // Search
+        if (state.search.trim()) {
+          const q = state.search.toLowerCase();
+          const haystack = `${item.title} ${item.director} ${item.cast} ${item.nativeLang} ${item.nativeCode} ${item.genre} ${item.audioDubs.join(' ')}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
+        return true;
+      }).sort((a, b) => {
+        if (state.sortFilter === 'rating_desc') return parseFloat(b.rating) - parseFloat(a.rating);
+        if (state.sortFilter === 'year_desc') return b.year - a.year;
+        if (state.sortFilter === 'title_asc') return a.title.localeCompare(b.title);
+        return 0;
+      });
+    }
+
+    // Render Language Pills
+    function renderLangPills() {
+      const container = document.getElementById('lang-pills');
+      container.innerHTML = LANG_PILLS.map(pill => {
+        const active = state.langPill === pill.id;
+        return `
+          <button
+            onclick="selectLangPill('${pill.id}')"
+            class="whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
+              active
+                ? 'bg-crimson text-white border-crimson shadow-md shadow-crimson/20'
+                : 'bg-slate-900/80 text-slate-300 border-slate-700/80 hover:border-slate-500 hover:text-white'
+            }"
+          >
+            ${pill.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectLangPill(id) {
+      state.langPill = id;
+      if (id === 'native_en') {
+        state.hideForeign = false;
+        document.getElementById('hide-foreign-toggle').checked = false;
+      }
+      renderLangPills();
+      render();
+    }
+
+    // Render Main Grid
+    function render() {
+      const filtered = getFilteredTitles();
+      const grid = document.getElementById('titles-grid');
+      const empty = document.getElementById('empty-state');
+
+      // Stats
+      const nativeEnCount = filtered.filter(t => t.nativeCode === 'EN').length;
+      const dubbedCount = filtered.filter(t => t.nativeCode !== 'EN' && hasEnglishDub(t)).length;
+      const subOnlyCount = filtered.filter(t => t.nativeCode !== 'EN' && !hasEnglishDub(t)).length;
+
+      document.getElementById('stat-total').textContent = filtered.length;
+      document.getElementById('stat-en').textContent = nativeEnCount;
+      document.getElementById('stat-dub').textContent = dubbedCount;
+      document.getElementById('stat-sub').textContent = subOnlyCount;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(item => {
+        const badge = getStatusBadge(item);
+        const saved = watchlist.includes(item.id);
+
+        const dubChips = item.audioDubs.slice(0, 3).map(d => {
+          const isEn = d.toLowerCase().includes('english');
+          return `<span class="text-[11px] px-2 py-0.5 rounded-md border ${
+            isEn ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 font-semibold' : 'bg-slate-800/80 text-slate-300 border-slate-700/80'
+          }">${d.replace(' (Original)', '*')}</span>`;
+        }).join('');
+
+        const extraDubs = item.audioDubs.length > 3 ? `<span class="text-[11px] text-slate-500 font-medium">+${item.audioDubs.length - 3}</span>` : '';
+
+        const subChips = item.subtitles.slice(0, 3).map(s => {
+          const isEn = s.toLowerCase().includes('english');
+          return `<span class="text-[11px] px-2 py-0.5 rounded-md border ${
+            isEn ? 'bg-sky-500/15 text-sky-300 border-sky-500/30 font-semibold' : 'bg-slate-800/80 text-slate-400 border-slate-700/80'
+          }">${s}</span>`;
+        }).join('');
+
+        return `
+          <article
+            onclick="openDetailModal('${item.id}')"
+            class="group bg-slatecard hover:bg-slatehover border border-slate-800/90 hover:border-slate-600/80 rounded-2xl overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:-translate-y-1 shadow-lg"
+          >
+            <!-- Widescreen 16:9 Screenshot / Backdrop Thumbnail -->
+            <div class="relative aspect-video w-full bg-gradient-to-br ${item.posterGradient} overflow-hidden">
+              <img
+                src="${item.backdropUrl}"
+                alt="${item.title} backdrop screenshot"
+                loading="lazy"
+                onerror="this.style.display='none'"
+                class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <!-- Smooth dark gradient overlay for crisp text legibility -->
+              <div class="absolute inset-0 bg-gradient-to-t from-slatecard via-slatecard/35 to-black/50"></div>
+
+              <div class="relative z-10 h-full p-3.5 flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-[10px] font-extrabold tracking-wider uppercase px-2.5 py-1 rounded-full border backdrop-blur-md shadow-sm ${badge.classes}">
+                    ${badge.text}
+                  </span>
+                  <button
+                    onclick="toggleWatchlist('${item.id}', event)"
+                    class="w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 border border-white/15 backdrop-blur-sm flex items-center justify-center transition ${saved ? 'text-amber-400' : 'text-slate-200'}"
+                    title="${saved ? 'Remove from Watchlist' : 'Add to Watchlist'}"
+                  >
+                    <svg class="w-4 h-4" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div>
+                  <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-200 drop-shadow mb-0.5">
+                    <span>${item.type}</span>
+                    <span class="text-slate-400">•</span>
+                    <span>${item.year}</span>
+                    <span class="text-slate-400">•</span>
+                    <span class="inline-flex items-center gap-0.5 text-amber-300">★ ${item.rating}</span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-white leading-tight line-clamp-1 drop-shadow group-hover:text-crimson transition-colors">
+                    ${item.title}
+                  </h3>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Metadata Body -->
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3.5">
+              <div class="space-y-2.5">
+                <!-- Explicit Native Language Line -->
+                <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2">
+                  <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Original</span>
+                  <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                    <span>${item.flag}</span>
+                    <span>${item.nativeLang} (${item.nativeCode})</span>
+                  </span>
+                </div>
+
+                <!-- Audio Dubs -->
+                <div>
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Audio Dubs</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${dubChips} ${extraDubs}
+                  </div>
+                </div>
+
+                <!-- Subtitles -->
+                <div>
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Subtitles</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${subChips}
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <span class="truncate pr-2">${item.genre}</span>
+                <span class="font-semibold text-slate-300 group-hover:text-white whitespace-nowrap">Details →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Detail Modal
+    function openDetailModal(id) {
+      const item = catalogData.find(t => t.id === id);
+      if (!item) return;
+
+      const badge = getStatusBadge(item);
+      const saved = watchlist.includes(item.id);
+      const modal = document.getElementById('detail-modal');
+      const content = document.getElementById('detail-modal-content');
+
+      content.innerHTML = `
+        <div class="relative aspect-video sm:aspect-[21/9] w-full bg-gradient-to-br ${item.posterGradient} border-b border-slate-800 overflow-hidden">
+          <img
+            src="${item.backdropUrl}"
+            alt="${item.title} widescreen banner"
+            onerror="this.style.display='none'"
+            class="absolute inset-0 w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-slatecard via-slatecard/55 to-black/35"></div>
+          <div class="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-end space-y-2.5">
+            <span class="inline-block w-fit text-[11px] font-extrabold tracking-wider uppercase px-3 py-1 rounded-full border backdrop-blur-md ${badge.classes}">
+              ${badge.text}
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white drop-shadow">${item.title}</h2>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-200 drop-shadow">
+              <span>${item.type}</span>
+              <span class="text-slate-400">•</span>
+              <span>${item.year}</span>
+              <span class="text-slate-400">•</span>
+              <span>${item.genre}</span>
+              <span class="text-slate-400">•</span>
+              <span class="text-amber-300">★ ${item.rating} IMDb</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Synopsis -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Synopsis</h4>
+            <p class="text-sm text-slate-200 leading-relaxed">${item.synopsis}</p>
+            <p class="text-xs text-slate-400 mt-2"><strong class="text-slate-300">Creator/Director:</strong> ${item.director} &nbsp;|&nbsp; <strong class="text-slate-300">Cast:</strong> ${item.cast}</p>
+          </div>
+
+          <!-- Native Language Confidence Box -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Native Language Verification</span>
+              <span class="text-sm font-extrabold text-white">${item.flag} ${item.nativeLang} (${item.nativeCode})</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${item.confidence}</p>
+          </div>
+
+          <!-- Full Track Lists -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Audio Dub Tracks (${item.audioDubs.length})</h4>
+              <div class="flex flex-wrap gap-1.5">
+                ${item.audioDubs.map(d => {
+                  const isEn = d.toLowerCase().includes('english');
+                  return `<span class="text-xs px-2.5 py-1 rounded-lg border ${
+                    isEn ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 font-semibold' : 'bg-slate-800 text-slate-200 border-slate-700'
+                  }">${d}</span>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Subtitle & CC Tracks (${item.subtitles.length})</h4>
+              <div class="flex flex-wrap gap-1.5">
+                ${item.subtitles.map(s => {
+                  const isEn = s.toLowerCase().includes('english');
+                  return `<span class="text-xs px-2.5 py-1 rounded-lg border ${
+                    isEn ? 'bg-sky-500/15 text-sky-300 border-sky-500/30 font-semibold' : 'bg-slate-800 text-slate-200 border-slate-700'
+                  }">${s}</span>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-800">
+            <button onclick="toggleWatchlist('${item.id}')" class="flex-1 min-w-[140px] px-4 py-2.5 rounded-xl font-bold text-sm border transition flex items-center justify-center gap-2 ${
+              saved
+                ? 'bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25'
+                : 'bg-slate-800 border-slate-700 text-white hover:bg-slate-700'
+            }">
+              <svg class="w-4 h-4" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              ${saved ? 'In Watchlist' : 'Add to Watchlist'}
+            </button>
+
+            <button onclick="copyShareLink('${item.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-semibold transition">
+              Copy Shareable Link
+            </button>
+
+            <a href="${item.netflixUrl}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-crimson hover:bg-rose-700 text-white text-sm font-bold transition shadow-lg shadow-crimson/20">
+              Check on Netflix ↗
+            </a>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function copyShareLink(id) {
+      const url = `${window.location.origin}${window.location.pathname}#${id}`;
+      const temp = document.createElement('textarea');
+      temp.value = url;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Shareable link copied to clipboard', 'emerald');
+    }
+
+    // API Modal
+    function openApiModal() {
+      document.getElementById('worker-url-input').value = workerUrl;
+      const modal = document.getElementById('api-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeApiModal() {
+      const modal = document.getElementById('api-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function copyWorkerSnippet() {
+      const code = document.getElementById('worker-code-snippet').textContent;
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Cloudflare Worker snippet copied', 'emerald');
+    }
+
+    function saveWorkerEndpoint() {
+      const val = document.getElementById('worker-url-input').value.trim();
+      if (!val) {
+        showToast('Please enter a valid Worker URL', 'amber');
+        return;
+      }
+      workerUrl = val;
+      localStorage.setItem('netdub_worker_url', val);
+      document.getElementById('worker-status-pill').textContent = 'Live Endpoint Saved';
+      document.getElementById('worker-status-pill').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      document.getElementById('api-mode-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+      showToast('Endpoint saved (using Demo fallback until deployed)', 'emerald');
+    }
+
+    function clearWorkerEndpoint() {
+      workerUrl = '';
+      localStorage.removeItem('netdub_worker_url');
+      document.getElementById('worker-url-input').value = '';
+      document.getElementById('worker-status-pill').textContent = 'Demo Mode';
+      document.getElementById('worker-status-pill').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      document.getElementById('api-mode-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
+      showToast('Reverted to Demo Catalog mode', 'amber');
+    }
+
+    // Search & Reset
+    function clearSearch() {
+      state.search = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      render();
+    }
+
+    function resetAllFilters() {
+      state = {
+        search: '',
+        langPill: 'all',
+        hideForeign: false,
+        dubFilter: 'any',
+        subFilter: 'any',
+        typeFilter: 'all',
+        sortFilter: 'rating_desc',
+        watchlistOnly: false
+      };
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('hide-foreign-toggle').checked = false;
+      document.getElementById('dub-filter').value = 'any';
+      document.getElementById('sub-filter').value = 'any';
+      document.getElementById('type-filter').value = 'all';
+      document.getElementById('sort-filter').value = 'rating_desc';
+      document.getElementById('watchlist-active-pill').classList.add('hidden');
+      renderLangPills();
+      render();
+    }
+
+    // Event Listeners
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !state.search);
+      render();
+    });
+
+    document.getElementById('hide-foreign-toggle').addEventListener('change', (e) => {
+      state.hideForeign = e.target.checked;
+      if (state.hideForeign && state.langPill === 'foreign') {
+        state.langPill = 'all';
+        renderLangPills();
+      }
+      render();
+    });
+
+    document.getElementById('dub-filter').addEventListener('change', (e) => {
+      state.dubFilter = e.target.value;
+      render();
+    });
+
+    document.getElementById('sub-filter').addEventListener('change', (e) => {
+      state.subFilter = e.target.value;
+      render();
+    });
+
+    document.getElementById('type-filter').addEventListener('change', (e) => {
+      state.typeFilter = e.target.value;
+      render();
+    });
+
+    document.getElementById('sort-filter').addEventListener('change', (e) => {
+      state.sortFilter = e.target.value;
+      render();
+    });
+
+    // Close modals on backdrop click or Escape
+    document.getElementById('detail-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'detail-modal') closeDetailModal();
+    });
+    document.getElementById('api-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'api-modal') closeApiModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetailModal();
+        closeApiModal();
+      }
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('year-now').textContent = new Date().getFullYear();
+      updateWatchlistCount();
+      renderLangPills();
+      render();
+
+      if (workerUrl) {
+        document.getElementById('api-mode-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+      }
+
+      // Open modal if URL has a valid hash
+      const hashId = window.location.hash.replace('#', '');
+      if (hashId && catalogData.some(t => t.id === hashId)) {
+        openDetailModal(hashId);
+      }
+    });
+  </script>
+</body>
+</html>
