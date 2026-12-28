@@ -353,6 +353,20 @@
       TR: { name: 'Turkish', flag: '🇹🇷', category: 'Nordic/Other' },
       PL: { name: 'Polish', flag: '🇵🇱', category: 'Nordic/Other' }
     };
+    const ISO_3_TO_2 = {
+  ENG: 'EN', KOR: 'KO', SPA: 'ES', FRA: 'FR', FRE: 'FR',
+  JPN: 'JA', DEU: 'DE', GER: 'DE', ITA: 'IT', POR: 'PT',
+  HIN: 'HI', TEL: 'TE', ZHO: 'ZH', CHI: 'ZH', SWE: 'SV',
+  NOR: 'NO', DAN: 'DA', TUR: 'TR', POL: 'PL', UND: 'UN'
+};
+
+function toTwoLetterCode(raw) {
+  if (!raw) return 'UN';
+  const clean = String(raw).trim().toUpperCase();
+  if (LANG_META[clean]) return clean;
+  if (ISO_3_TO_2[clean]) return ISO_3_TO_2[clean];
+  return clean;
+};
 
     const DEMO_CATALOG = [
       {
@@ -724,14 +738,15 @@
 
     // Normalize an API item from functions/api/shows.js to the UI schema
     function mapApiShow(show) {
-      const code = (show.nativeCode || show.originalLanguage || 'UN').toUpperCase();
-      const meta = LANG_META[code] || { name: code, flag: '🌐', category: 'Nordic/Other' };
+      const rawLang = show.nativeCode || show.originalLanguage || show.original_language || 'UN';
+      const code = toTwoLetterCode(rawLang);
+      const meta = LANG_META[code] || { name: code === 'UN' ? 'Unknown' : code, flag: '🌐', category: 'Nordic/Other' };
 
       const rawDubs = Array.isArray(show.audioDubs)
         ? show.audioDubs
         : (Array.isArray(show.dubs) ? show.dubs : []);
       const audioDubs = rawDubs.map(d => {
-        const up = String(d).toUpperCase();
+        const up = toTwoLetterCode(d);
         if (LANG_META[up]) return up === code ? `${LANG_META[up].name} (Original)` : LANG_META[up].name;
         return d;
       });
@@ -743,7 +758,7 @@
       const subtitles = rawSubs.map(s => {
         const str = String(s);
         const isCC = str.includes('(CC)') || str.includes('[CC]');
-        const cleanCode = str.replace(/\s*\(CC\)|\s*\[CC\]/g, '').trim().toUpperCase();
+        const cleanCode = toTwoLetterCode(str.replace(/\s*\(CC\)|\s*\[CC\]/g, '').trim());
         const label = LANG_META[cleanCode] ? LANG_META[cleanCode].name : cleanCode;
         return isCC ? `${label} [CC]` : label;
       });
