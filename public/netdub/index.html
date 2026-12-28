@@ -35,7 +35,6 @@
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -274,23 +273,19 @@
   <footer class="border-t border-slate-800/80 bg-obsidian/80 py-6 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <p>© <span id="year-now"></span> <span class="text-slate-300 font-semibold">ptrnlabs.com</span> — NetDub. Independent streaming companion tool.</p>
-      <p>Not affiliated with Netflix, Inc. Designed for Cloudflare Pages + GitHub deployment.</p>
+      <p>Data by <a href="https://developers.movieofthenight.com/" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white underline decoration-slate-600">Streaming Availability API</a>. Not affiliated with Netflix, Inc.</p>
     </div>
   </footer>
 
   <!-- Detail Modal -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="bg-slatecard border border-slate-700/80 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative animate-fade-in">
-      <!-- Close Button -->
+    <div class="bg-slatecard border border-slate-700/80 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
       <button onclick="closeDetailModal()" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-slate-200 flex items-center justify-center border border-slate-700 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
-
-      <div id="detail-modal-content">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="detail-modal-content"></div>
     </div>
   </div>
 
@@ -300,8 +295,8 @@
       <div class="flex items-start justify-between gap-4">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-crimson">ptrnlabs.com Architecture</span>
-          <h2 class="text-xl font-extrabold text-white mt-0.5">Live API Setup (Cloudflare Worker)</h2>
-          <p class="text-sm text-slate-400 mt-1">Keep your Streaming Availability API key secret by proxying requests through a free Cloudflare Worker.</p>
+          <h2 class="text-xl font-extrabold text-white mt-0.5">Live API Setup (Cloudflare Pages Function)</h2>
+          <p class="text-sm text-slate-400 mt-1">NetDub defaults to your <code class="text-slate-200">/api/shows</code> Cloudflare Pages Function automatically.</p>
         </div>
         <button onclick="closeApiModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -313,61 +308,52 @@
       <!-- Endpoint Input -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <label for="worker-url-input" class="text-xs font-bold uppercase tracking-wider text-slate-300">Cloudflare Worker Endpoint URL</label>
-          <span id="worker-status-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Demo Mode</span>
+          <label for="worker-url-input" class="text-xs font-bold uppercase tracking-wider text-slate-300">API Endpoint URL</label>
+          <span id="worker-status-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Auto (/api/shows)</span>
         </div>
         <input
           id="worker-url-input"
-          type="url"
-          placeholder="https://api.ptrnlabs.com/netflix-catalog"
+          type="text"
+          placeholder="/api/shows"
           class="w-full bg-slatecard border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-500"
         />
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="saveWorkerEndpoint()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-            Save & Test Live Endpoint
+            Save & Load Live Data
           </button>
           <button onclick="clearWorkerEndpoint()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
-            Revert to Demo Catalog
+            Use Demo Catalog
           </button>
         </div>
       </div>
 
-      <!-- Step-by-step Guide -->
-      <div class="space-y-3 text-sm text-slate-300">
-        <h3 class="text-sm font-bold text-white">How to deploy on your ptrnlabs.com stack:</h3>
-        <ol class="list-decimal list-inside space-y-2 text-xs text-slate-300 leading-relaxed">
-          <li>Push this <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-300">index.html</code> to your GitHub repo and connect it to <strong>Cloudflare Pages</strong>.</li>
-          <li>Point your custom domain <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-300">www.ptrnlabs.com</code> to the Pages project in Cloudflare DNS.</li>
-          <li>Create a <strong>Cloudflare Worker</strong> storing your RapidAPI key for <em>Streaming Availability API</em> as an encrypted secret (<code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">API_KEY</code>).</li>
-          <li>Return normalized JSON matching our card schema (<code class="bg-slate-800 px-1.5 py-0.5 rounded text-slate-200">title, year, type, nativeLang, nativeCode, audioDubs[], subtitles[], backdropUrl</code>). Note: The Streaming Availability API returns real widescreen show screenshots via <code class="bg-slate-800 px-1.5 py-0.5 rounded text-sky-300">imageSet.horizontalBackdrop</code>.</li>
-        </ol>
-      </div>
-
-      <!-- Sample Worker Code -->
-      <div class="bg-obsidian border border-slate-800 rounded-xl overflow-hidden">
-        <div class="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800">
-          <span class="text-[11px] font-mono text-slate-400">worker.js (Cloudflare Worker starter)</span>
-          <button onclick="copyWorkerSnippet()" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">Copy Code</button>
-        </div>
-        <pre id="worker-code-snippet" class="p-4 text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">export default {
-  async fetch(request, env) {
-    const res = await fetch(
-      "https://streaming-availability.p.rapidapi.com/shows/search/filters?country=us&catalogs=netflix",
-      { headers: { "X-RapidAPI-Key": env.API_KEY, "X-RapidAPI-Host": "streaming-availability.p.rapidapi.com" } }
-    );
-    const data = await res.json();
-    return new Response(JSON.stringify(data), {
-      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "https://www.ptrnlabs.com" }
-    });
-  }
-};</pre>
-      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Tip: Leave the field set to <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-300">/api/shows</code> to pull live Netflix titles, native languages, dubs, subtitles, and widescreen backdrop screenshots directly from your <code class="bg-slate-800 px-1.5 py-0.5 rounded text-slate-200">functions/api/shows.js</code> endpoint.
+      </p>
     </div>
   </div>
 
   <!-- Application Script -->
   <script>
-    // 1. Rich Realistic Netflix Catalog Data (16 titles)
+    const LANG_META = {
+      EN: { name: 'English', flag: '🇺🇸', category: 'English' },
+      KO: { name: 'Korean', flag: '🇰🇷', category: 'Korean' },
+      ES: { name: 'Spanish', flag: '🇪🇸', category: 'Spanish' },
+      FR: { name: 'French', flag: '🇫🇷', category: 'French' },
+      JA: { name: 'Japanese', flag: '🇯🇵', category: 'Japanese' },
+      DE: { name: 'German', flag: '🇩🇪', category: 'German' },
+      IT: { name: 'Italian', flag: '🇮🇹', category: 'Nordic/Other' },
+      PT: { name: 'Portuguese', flag: '🇧🇷', category: 'Nordic/Other' },
+      HI: { name: 'Hindi', flag: '🇮🇳', category: 'Nordic/Other' },
+      TE: { name: 'Telugu', flag: '🇮🇳', category: 'Nordic/Other' },
+      ZH: { name: 'Chinese', flag: '🇨🇳', category: 'Nordic/Other' },
+      SV: { name: 'Swedish', flag: '🇸🇪', category: 'Nordic/Other' },
+      NO: { name: 'Norwegian', flag: '🇳🇴', category: 'Nordic/Other' },
+      DA: { name: 'Danish', flag: '🇩🇰', category: 'Nordic/Other' },
+      TR: { name: 'Turkish', flag: '🇹🇷', category: 'Nordic/Other' },
+      PL: { name: 'Polish', flag: '🇵🇱', category: 'Nordic/Other' }
+    };
+
     const DEMO_CATALOG = [
       {
         id: 'stranger-things',
@@ -388,7 +374,6 @@
         subtitles: ['English', 'English [CC]', 'Spanish', 'French', 'German', 'Korean'],
         backdropUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-red-900 via-slate-900 to-black',
-        posterAccent: 'text-red-400',
         netflixUrl: 'https://www.netflix.com/title/80057281'
       },
       {
@@ -410,7 +395,6 @@
         subtitles: ['Korean', 'English', 'English [CC]', 'Spanish', 'French', 'German'],
         backdropUrl: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-pink-900 via-emerald-950 to-slate-950',
-        posterAccent: 'text-pink-400',
         netflixUrl: 'https://www.netflix.com/title/81040344'
       },
       {
@@ -432,7 +416,6 @@
         subtitles: ['German', 'English', 'English [CC]', 'Spanish', 'French'],
         backdropUrl: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-amber-900/90 via-stone-900 to-black',
-        posterAccent: 'text-amber-400',
         netflixUrl: 'https://www.netflix.com/title/80100172'
       },
       {
@@ -454,7 +437,6 @@
         subtitles: ['French', 'English', 'English [CC]', 'Spanish', 'Arabic'],
         backdropUrl: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-blue-900 via-slate-900 to-zinc-950',
-        posterAccent: 'text-blue-300',
         netflixUrl: 'https://www.netflix.com/title/80994082'
       },
       {
@@ -476,7 +458,6 @@
         subtitles: ['Spanish', 'English', 'English [CC]', 'French', 'Portuguese'],
         backdropUrl: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-rose-900 via-red-950 to-black',
-        posterAccent: 'text-rose-400',
         netflixUrl: 'https://www.netflix.com/title/80192098'
       },
       {
@@ -498,7 +479,6 @@
         subtitles: ['English', 'English [CC]', 'Spanish', 'French', 'German'],
         backdropUrl: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-yellow-900/80 via-slate-900 to-black',
-        posterAccent: 'text-yellow-300',
         netflixUrl: 'https://www.netflix.com/title/80025678'
       },
       {
@@ -520,7 +500,6 @@
         subtitles: ['English', 'English [CC]', 'Spanish', 'French'],
         backdropUrl: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-cyan-950 via-slate-900 to-black',
-        posterAccent: 'text-cyan-300',
         netflixUrl: 'https://www.netflix.com/title/80117552'
       },
       {
@@ -542,7 +521,6 @@
         subtitles: ['English', 'English [CC]', 'Korean', 'Spanish'],
         backdropUrl: 'https://images.unsplash.com/photo-1494522855154-9297ac14b55f?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-orange-900/90 via-zinc-900 to-black',
-        posterAccent: 'text-orange-300',
         netflixUrl: 'https://www.netflix.com/title/81447461'
       },
       {
@@ -564,7 +542,6 @@
         subtitles: ['English', 'English [CC]', 'Spanish', 'French', 'German'],
         backdropUrl: 'https://images.unsplash.com/photo-1518709594023-6eab9bab7b23?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-purple-950 via-slate-950 to-black',
-        posterAccent: 'text-purple-300',
         netflixUrl: 'https://www.netflix.com/title/81231974'
       },
       {
@@ -586,7 +563,6 @@
         subtitles: ['Japanese', 'English', 'English [CC]', 'Spanish', 'French'],
         backdropUrl: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-red-950 via-zinc-900 to-slate-950',
-        posterAccent: 'text-red-300',
         netflixUrl: 'https://www.netflix.com/title/80200575'
       },
       {
@@ -608,7 +584,6 @@
         subtitles: ['English', 'English [CC]', 'Spanish', 'French', 'Portuguese'],
         backdropUrl: 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-emerald-950 via-stone-900 to-black',
-        posterAccent: 'text-emerald-300',
         netflixUrl: 'https://www.netflix.com/title/80025172'
       },
       {
@@ -630,7 +605,6 @@
         subtitles: ['Spanish', 'English', 'English [CC]', 'French'],
         backdropUrl: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-stone-800 via-zinc-900 to-black',
-        posterAccent: 'text-stone-300',
         netflixUrl: 'https://www.netflix.com/title/81128579'
       },
       {
@@ -652,7 +626,6 @@
         subtitles: ['English', 'English [CC]', 'Spanish', 'French'],
         backdropUrl: 'https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-teal-950 via-slate-900 to-black',
-        posterAccent: 'text-teal-300',
         netflixUrl: 'https://www.netflix.com/title/81219887'
       },
       {
@@ -674,7 +647,6 @@
         subtitles: ['German', 'English', 'English [CC]', 'Spanish', 'French'],
         backdropUrl: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-slate-800 via-zinc-900 to-black',
-        posterAccent: 'text-slate-300',
         netflixUrl: 'https://www.netflix.com/title/81260280'
       },
       {
@@ -696,7 +668,6 @@
         subtitles: ['English', 'English [CC]', 'Spanish', 'French'],
         backdropUrl: 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-indigo-950 via-slate-900 to-black',
-        posterAccent: 'text-indigo-300',
         netflixUrl: 'https://www.netflix.com/title/81252916'
       },
       {
@@ -718,7 +689,6 @@
         subtitles: ['English', 'Hindi', 'Spanish'],
         backdropUrl: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1200&q=80',
         posterGradient: 'from-orange-950 via-red-950 to-black',
-        posterAccent: 'text-amber-300',
         netflixUrl: 'https://www.netflix.com/title/81476453'
       }
     ];
@@ -749,7 +719,117 @@
     };
 
     let watchlist = JSON.parse(localStorage.getItem('netdub_watchlist') || '[]');
-    let workerUrl = localStorage.getItem('netdub_worker_url') || '';
+    let workerUrl = localStorage.getItem('netdub_worker_url') || '/api/shows';
+    let searchDebounceTimer = null;
+
+    // Normalize an API item from functions/api/shows.js to the UI schema
+    function mapApiShow(show) {
+      const code = (show.nativeCode || show.originalLanguage || 'UN').toUpperCase();
+      const meta = LANG_META[code] || { name: code, flag: '🌐', category: 'Nordic/Other' };
+
+      const rawDubs = Array.isArray(show.audioDubs)
+        ? show.audioDubs
+        : (Array.isArray(show.dubs) ? show.dubs : []);
+      const audioDubs = rawDubs.map(d => {
+        const up = String(d).toUpperCase();
+        if (LANG_META[up]) return up === code ? `${LANG_META[up].name} (Original)` : LANG_META[up].name;
+        return d;
+      });
+      if (audioDubs.length === 0 && code !== 'UN') {
+        audioDubs.push(`${meta.name} (Original)`);
+      }
+
+      const rawSubs = Array.isArray(show.subtitles) ? show.subtitles : [];
+      const subtitles = rawSubs.map(s => {
+        const str = String(s);
+        const isCC = str.includes('(CC)') || str.includes('[CC]');
+        const cleanCode = str.replace(/\s*\(CC\)|\s*\[CC\]/g, '').trim().toUpperCase();
+        const label = LANG_META[cleanCode] ? LANG_META[cleanCode].name : cleanCode;
+        return isCC ? `${label} [CC]` : label;
+      });
+
+      return {
+        id: String(show.id),
+        title: show.title || 'Untitled',
+        year: Number(show.year) || '',
+        type: show.type || 'Series',
+        genre: Array.isArray(show.genres) && show.genres.length ? show.genres.slice(0, 2).join(' • ') : (show.genre || 'Netflix'),
+        rating: show.rating ? String(show.rating) : '—',
+        nativeLang: show.nativeLang || meta.name,
+        nativeCode: code,
+        flag: show.flag || meta.flag,
+        category: show.category || meta.category,
+        director: show.director || 'N/A',
+        cast: show.cast || 'See Netflix for full cast',
+        synopsis: show.synopsis || show.overview || 'No synopsis available.',
+        confidence: show.confidence || `Original production language reported as ${meta.name} (${code}) via Streaming Availability API.`,
+        audioDubs,
+        subtitles,
+        backdropUrl: show.backdropUrl || show.backdrop || '',
+        posterGradient: show.posterGradient || 'from-slate-800 via-slate-900 to-black',
+        netflixUrl: show.netflixUrl || show.link || 'https://www.netflix.com/'
+      };
+    }
+
+    function setSourceBadge(mode, count) {
+      const badge = document.getElementById('data-source-badge');
+      const dot = document.getElementById('api-mode-dot');
+      const statusPill = document.getElementById('worker-status-pill');
+
+      if (mode === 'live') {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Live Netflix API (${count} Titles)`;
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        statusPill.textContent = 'Connected (Live)';
+        statusPill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else if (mode === 'loading') {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span> Loading live catalog...`;
+      } else {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Demo Catalog (${count} Titles)`;
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        statusPill.textContent = 'Demo Mode';
+        statusPill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
+    }
+
+    async function fetchLiveShows(query = '') {
+      if (!workerUrl) return;
+      setSourceBadge('loading', catalogData.length);
+
+      try {
+        const separator = workerUrl.includes('?') ? '&' : '?';
+        const endpoint = query.trim()
+          ? `${workerUrl}${separator}q=${encodeURIComponent(query.trim())}`
+          : workerUrl;
+
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : (data.shows || []);
+        if (!items.length) {
+          if (query.trim()) {
+            catalogData = [];
+            setSourceBadge('live', 0);
+            render();
+            return;
+          }
+          throw new Error('Empty catalog response');
+        }
+
+        catalogData = items.map(mapApiShow);
+        setSourceBadge('live', catalogData.length);
+        render();
+      } catch (err) {
+        console.warn('NetDub API fallback to demo catalog:', err);
+        if (!query.trim()) {
+          catalogData = [...DEMO_CATALOG];
+          setSourceBadge('demo', catalogData.length);
+          render();
+        } else {
+          showToast('Live search failed — showing local matches', 'amber');
+        }
+      }
+    }
 
     // Helpers
     function hasEnglishDub(item) {
@@ -821,7 +901,6 @@
       localStorage.setItem('netdub_watchlist', JSON.stringify(watchlist));
       updateWatchlistCount();
       render();
-      // Refresh modal button if open
       const modal = document.getElementById('detail-modal');
       if (!modal.classList.contains('hidden')) {
         openDetailModal(id);
@@ -841,45 +920,31 @@
     // Filtering & Sorting
     function getFilteredTitles() {
       return catalogData.filter(item => {
-        // Watchlist filter
         if (state.watchlistOnly && !watchlist.includes(item.id)) return false;
-
-        // Hide foreign quick toggle
         if (state.hideForeign && item.nativeCode !== 'EN') return false;
-
-        // Native language pills
         if (state.langPill === 'native_en' && item.nativeCode !== 'EN') return false;
         if (state.langPill === 'foreign' && item.nativeCode === 'EN') return false;
         if (!['all', 'native_en', 'foreign'].includes(state.langPill) && item.category !== state.langPill) return false;
-
-        // Dub filter
         if (state.dubFilter === 'has_en_dub' && !hasEnglishDub(item)) return false;
         if (state.dubFilter === 'no_en_dub' && hasEnglishDub(item)) return false;
-
-        // Subtitle filter
         if (state.subFilter === 'en_sub' && !hasEnglishSub(item)) return false;
         if (state.subFilter === 'en_cc' && !hasEnglishCC(item)) return false;
-
-        // Type filter
         if (state.typeFilter !== 'all' && item.type !== state.typeFilter) return false;
 
-        // Search
         if (state.search.trim()) {
           const q = state.search.toLowerCase();
           const haystack = `${item.title} ${item.director} ${item.cast} ${item.nativeLang} ${item.nativeCode} ${item.genre} ${item.audioDubs.join(' ')}`.toLowerCase();
           if (!haystack.includes(q)) return false;
         }
-
         return true;
       }).sort((a, b) => {
-        if (state.sortFilter === 'rating_desc') return parseFloat(b.rating) - parseFloat(a.rating);
-        if (state.sortFilter === 'year_desc') return b.year - a.year;
+        if (state.sortFilter === 'rating_desc') return (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0);
+        if (state.sortFilter === 'year_desc') return (Number(b.year) || 0) - (Number(a.year) || 0);
         if (state.sortFilter === 'title_asc') return a.title.localeCompare(b.title);
         return 0;
       });
     }
 
-    // Render Language Pills
     function renderLangPills() {
       const container = document.getElementById('lang-pills');
       container.innerHTML = LANG_PILLS.map(pill => {
@@ -909,13 +974,11 @@
       render();
     }
 
-    // Render Main Grid
     function render() {
       const filtered = getFilteredTitles();
       const grid = document.getElementById('titles-grid');
       const empty = document.getElementById('empty-state');
 
-      // Stats
       const nativeEnCount = filtered.filter(t => t.nativeCode === 'EN').length;
       const dubbedCount = filtered.filter(t => t.nativeCode !== 'EN' && hasEnglishDub(t)).length;
       const subOnlyCount = filtered.filter(t => t.nativeCode !== 'EN' && !hasEnglishDub(t)).length;
@@ -935,6 +998,8 @@
       grid.innerHTML = filtered.map(item => {
         const badge = getStatusBadge(item);
         const saved = watchlist.includes(item.id);
+        const safeId = item.id.replace(/'/g, "\\'");
+        const safeTitle = item.title.replace(/"/g, '&quot;');
 
         const dubChips = item.audioDubs.slice(0, 3).map(d => {
           const isEn = d.toLowerCase().includes('english');
@@ -954,19 +1019,20 @@
 
         return `
           <article
-            onclick="openDetailModal('${item.id}')"
+            onclick="openDetailModal('${safeId}')"
             class="group bg-slatecard hover:bg-slatehover border border-slate-800/90 hover:border-slate-600/80 rounded-2xl overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:-translate-y-1 shadow-lg"
           >
-            <!-- Widescreen 16:9 Screenshot / Backdrop Thumbnail -->
+            <!-- Widescreen 16:9 Title Image -->
             <div class="relative aspect-video w-full bg-gradient-to-br ${item.posterGradient} overflow-hidden">
-              <img
-                src="${item.backdropUrl}"
-                alt="${item.title} backdrop screenshot"
-                loading="lazy"
-                onerror="this.style.display='none'"
-                class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <!-- Smooth dark gradient overlay for crisp text legibility -->
+              ${item.backdropUrl ? `
+                <img
+                  src="${item.backdropUrl}"
+                  alt="${safeTitle}"
+                  loading="lazy"
+                  onerror="this.style.display='none'"
+                  class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ` : ''}
               <div class="absolute inset-0 bg-gradient-to-t from-slatecard via-slatecard/35 to-black/50"></div>
 
               <div class="relative z-10 h-full p-3.5 flex flex-col justify-between">
@@ -975,7 +1041,7 @@
                     ${badge.text}
                   </span>
                   <button
-                    onclick="toggleWatchlist('${item.id}', event)"
+                    onclick="toggleWatchlist('${safeId}', event)"
                     class="w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 border border-white/15 backdrop-blur-sm flex items-center justify-center transition ${saved ? 'text-amber-400' : 'text-slate-200'}"
                     title="${saved ? 'Remove from Watchlist' : 'Add to Watchlist'}"
                   >
@@ -988,10 +1054,8 @@
                 <div>
                   <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-200 drop-shadow mb-0.5">
                     <span>${item.type}</span>
-                    <span class="text-slate-400">•</span>
-                    <span>${item.year}</span>
-                    <span class="text-slate-400">•</span>
-                    <span class="inline-flex items-center gap-0.5 text-amber-300">★ ${item.rating}</span>
+                    ${item.year ? `<span class="text-slate-400">•</span><span>${item.year}</span>` : ''}
+                    ${item.rating && item.rating !== '—' ? `<span class="text-slate-400">•</span><span class="inline-flex items-center gap-0.5 text-amber-300">★ ${item.rating}</span>` : ''}
                   </div>
                   <h3 class="text-base font-extrabold text-white leading-tight line-clamp-1 drop-shadow group-hover:text-crimson transition-colors">
                     ${item.title}
@@ -1003,7 +1067,6 @@
             <!-- Card Metadata Body -->
             <div class="p-4 flex-1 flex flex-col justify-between space-y-3.5">
               <div class="space-y-2.5">
-                <!-- Explicit Native Language Line -->
                 <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2">
                   <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Original</span>
                   <span class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -1012,7 +1075,6 @@
                   </span>
                 </div>
 
-                <!-- Audio Dubs -->
                 <div>
                   <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Audio Dubs</span>
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -1020,7 +1082,6 @@
                   </div>
                 </div>
 
-                <!-- Subtitles -->
                 <div>
                   <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Subtitles</span>
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -1039,24 +1100,27 @@
       }).join('');
     }
 
-    // Detail Modal
     function openDetailModal(id) {
       const item = catalogData.find(t => t.id === id);
       if (!item) return;
 
       const badge = getStatusBadge(item);
       const saved = watchlist.includes(item.id);
+      const safeId = item.id.replace(/'/g, "\\'");
+      const safeTitle = item.title.replace(/"/g, '&quot;');
       const modal = document.getElementById('detail-modal');
       const content = document.getElementById('detail-modal-content');
 
       content.innerHTML = `
         <div class="relative aspect-video sm:aspect-[21/9] w-full bg-gradient-to-br ${item.posterGradient} border-b border-slate-800 overflow-hidden">
-          <img
-            src="${item.backdropUrl}"
-            alt="${item.title} widescreen banner"
-            onerror="this.style.display='none'"
-            class="absolute inset-0 w-full h-full object-cover"
-          />
+          ${item.backdropUrl ? `
+            <img
+              src="${item.backdropUrl}"
+              alt="${safeTitle} widescreen banner"
+              onerror="this.style.display='none'"
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+          ` : ''}
           <div class="absolute inset-0 bg-gradient-to-t from-slatecard via-slatecard/55 to-black/35"></div>
           <div class="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-end space-y-2.5">
             <span class="inline-block w-fit text-[11px] font-extrabold tracking-wider uppercase px-3 py-1 rounded-full border backdrop-blur-md ${badge.classes}">
@@ -1065,25 +1129,21 @@
             <h2 class="text-2xl sm:text-3xl font-black text-white drop-shadow">${item.title}</h2>
             <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-200 drop-shadow">
               <span>${item.type}</span>
-              <span class="text-slate-400">•</span>
-              <span>${item.year}</span>
+              ${item.year ? `<span class="text-slate-400">•</span><span>${item.year}</span>` : ''}
               <span class="text-slate-400">•</span>
               <span>${item.genre}</span>
-              <span class="text-slate-400">•</span>
-              <span class="text-amber-300">★ ${item.rating} IMDb</span>
+              ${item.rating && item.rating !== '—' ? `<span class="text-slate-400">•</span><span class="text-amber-300">★ ${item.rating}</span>` : ''}
             </div>
           </div>
         </div>
 
         <div class="p-6 sm:p-8 space-y-6">
-          <!-- Synopsis -->
           <div>
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Synopsis</h4>
             <p class="text-sm text-slate-200 leading-relaxed">${item.synopsis}</p>
             <p class="text-xs text-slate-400 mt-2"><strong class="text-slate-300">Creator/Director:</strong> ${item.director} &nbsp;|&nbsp; <strong class="text-slate-300">Cast:</strong> ${item.cast}</p>
           </div>
 
-          <!-- Native Language Confidence Box -->
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Native Language Verification</span>
@@ -1092,7 +1152,6 @@
             <p class="text-xs text-slate-300 leading-relaxed">${item.confidence}</p>
           </div>
 
-          <!-- Full Track Lists -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4">
               <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Audio Dub Tracks (${item.audioDubs.length})</h4>
@@ -1119,9 +1178,8 @@
             </div>
           </div>
 
-          <!-- Action Buttons -->
           <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-800">
-            <button onclick="toggleWatchlist('${item.id}')" class="flex-1 min-w-[140px] px-4 py-2.5 rounded-xl font-bold text-sm border transition flex items-center justify-center gap-2 ${
+            <button onclick="toggleWatchlist('${safeId}')" class="flex-1 min-w-[140px] px-4 py-2.5 rounded-xl font-bold text-sm border transition flex items-center justify-center gap-2 ${
               saved
                 ? 'bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25'
                 : 'bg-slate-800 border-slate-700 text-white hover:bg-slate-700'
@@ -1132,7 +1190,7 @@
               ${saved ? 'In Watchlist' : 'Add to Watchlist'}
             </button>
 
-            <button onclick="copyShareLink('${item.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-semibold transition">
+            <button onclick="copyShareLink('${safeId}')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-semibold transition">
               Copy Shareable Link
             </button>
 
@@ -1166,7 +1224,6 @@
       showToast('Shareable link copied to clipboard', 'emerald');
     }
 
-    // API Modal
     function openApiModal() {
       document.getElementById('worker-url-input').value = workerUrl;
       const modal = document.getElementById('api-modal');
@@ -1182,47 +1239,39 @@
       document.body.style.overflow = '';
     }
 
-    function copyWorkerSnippet() {
-      const code = document.getElementById('worker-code-snippet').textContent;
-      const temp = document.createElement('textarea');
-      temp.value = code;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast('Cloudflare Worker snippet copied', 'emerald');
-    }
-
     function saveWorkerEndpoint() {
       const val = document.getElementById('worker-url-input').value.trim();
       if (!val) {
-        showToast('Please enter a valid Worker URL', 'amber');
+        showToast('Please enter a valid API endpoint URL', 'amber');
         return;
       }
       workerUrl = val;
       localStorage.setItem('netdub_worker_url', val);
-      document.getElementById('worker-status-pill').textContent = 'Live Endpoint Saved';
-      document.getElementById('worker-status-pill').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-      document.getElementById('api-mode-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-      showToast('Endpoint saved (using Demo fallback until deployed)', 'emerald');
+      closeApiModal();
+      fetchLiveShows(state.search);
+      showToast('Loading live Netflix catalog...', 'emerald');
     }
 
     function clearWorkerEndpoint() {
       workerUrl = '';
-      localStorage.removeItem('netdub_worker_url');
+      localStorage.setItem('netdub_worker_url', '');
       document.getElementById('worker-url-input').value = '';
-      document.getElementById('worker-status-pill').textContent = 'Demo Mode';
-      document.getElementById('worker-status-pill').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
-      document.getElementById('api-mode-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
+      catalogData = [...DEMO_CATALOG];
+      setSourceBadge('demo', catalogData.length);
+      render();
+      closeApiModal();
       showToast('Reverted to Demo Catalog mode', 'amber');
     }
 
-    // Search & Reset
     function clearSearch() {
       state.search = '';
       document.getElementById('search-input').value = '';
       document.getElementById('clear-search-btn').classList.add('hidden');
-      render();
+      if (workerUrl) {
+        fetchLiveShows('');
+      } else {
+        render();
+      }
     }
 
     function resetAllFilters() {
@@ -1245,7 +1294,11 @@
       document.getElementById('sort-filter').value = 'rating_desc';
       document.getElementById('watchlist-active-pill').classList.add('hidden');
       renderLangPills();
-      render();
+      if (workerUrl) {
+        fetchLiveShows('');
+      } else {
+        render();
+      }
     }
 
     // Event Listeners
@@ -1253,6 +1306,13 @@
       state.search = e.target.value;
       document.getElementById('clear-search-btn').classList.toggle('hidden', !state.search);
       render();
+
+      if (workerUrl) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          fetchLiveShows(state.search);
+        }, 450);
+      }
     });
 
     document.getElementById('hide-foreign-toggle').addEventListener('change', (e) => {
@@ -1284,7 +1344,6 @@
       render();
     });
 
-    // Close modals on backdrop click or Escape
     document.getElementById('detail-modal').addEventListener('click', (e) => {
       if (e.target.id === 'detail-modal') closeDetailModal();
     });
@@ -1306,10 +1365,9 @@
       render();
 
       if (workerUrl) {
-        document.getElementById('api-mode-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+        fetchLiveShows('');
       }
 
-      // Open modal if URL has a valid hash
       const hashId = window.location.hash.replace('#', '');
       if (hashId && catalogData.some(t => t.id === hashId)) {
         openDetailModal(hashId);
