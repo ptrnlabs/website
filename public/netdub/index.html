@@ -273,7 +273,11 @@
   <footer class="border-t border-slate-800/80 bg-obsidian/80 py-6 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <p>© <span id="year-now"></span> <span class="text-slate-300 font-semibold">ptrnlabs.com</span> — NetDub. Independent streaming companion tool.</p>
-      <p>Data by <a href="https://developers.movieofthenight.com/" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white underline decoration-slate-600">Streaming Availability API</a>. Not affiliated with Netflix, Inc.</p>
+      <p>
+        Data by <a href="https://developers.movieofthenight.com/" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white underline decoration-slate-600">Streaming Availability API</a>
+        &amp; <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white underline decoration-slate-600">TMDB</a>.
+        Not affiliated with Netflix, Inc.
+      </p>
     </div>
   </footer>
 
@@ -346,27 +350,65 @@
       PT: { name: 'Portuguese', flag: '🇧🇷', category: 'Nordic/Other' },
       HI: { name: 'Hindi', flag: '🇮🇳', category: 'Nordic/Other' },
       TE: { name: 'Telugu', flag: '🇮🇳', category: 'Nordic/Other' },
+      TA: { name: 'Tamil', flag: '🇮🇳', category: 'Nordic/Other' },
       ZH: { name: 'Chinese', flag: '🇨🇳', category: 'Nordic/Other' },
       SV: { name: 'Swedish', flag: '🇸🇪', category: 'Nordic/Other' },
       NO: { name: 'Norwegian', flag: '🇳🇴', category: 'Nordic/Other' },
       DA: { name: 'Danish', flag: '🇩🇰', category: 'Nordic/Other' },
+      FI: { name: 'Finnish', flag: '🇫🇮', category: 'Nordic/Other' },
+      NL: { name: 'Dutch', flag: '🇳🇱', category: 'Nordic/Other' },
       TR: { name: 'Turkish', flag: '🇹🇷', category: 'Nordic/Other' },
-      PL: { name: 'Polish', flag: '🇵🇱', category: 'Nordic/Other' }
+      PL: { name: 'Polish', flag: '🇵🇱', category: 'Nordic/Other' },
+      RU: { name: 'Russian', flag: '🇷🇺', category: 'Nordic/Other' },
+      AR: { name: 'Arabic', flag: '🇸🇦', category: 'Nordic/Other' },
+      CS: { name: 'Czech', flag: '🇨🇿', category: 'Nordic/Other' },
+      EL: { name: 'Greek', flag: '🇬🇷', category: 'Nordic/Other' },
+      HE: { name: 'Hebrew', flag: '🇮🇱', category: 'Nordic/Other' },
+      HU: { name: 'Hungarian', flag: '🇭🇺', category: 'Nordic/Other' },
+      ID: { name: 'Indonesian', flag: '🇮🇩', category: 'Nordic/Other' },
+      RO: { name: 'Romanian', flag: '🇷🇴', category: 'Nordic/Other' },
+      TH: { name: 'Thai', flag: '🇹🇭', category: 'Nordic/Other' },
+      VI: { name: 'Vietnamese', flag: '🇻🇳', category: 'Nordic/Other' },
+      TL: { name: 'Tagalog', flag: '🇵🇭', category: 'Nordic/Other' },
+      UK: { name: 'Ukrainian', flag: '🇺🇦', category: 'Nordic/Other' }
     };
-    const ISO_3_TO_2 = {
-  ENG: 'EN', KOR: 'KO', SPA: 'ES', FRA: 'FR', FRE: 'FR',
-  JPN: 'JA', DEU: 'DE', GER: 'DE', ITA: 'IT', POR: 'PT',
-  HIN: 'HI', TEL: 'TE', ZHO: 'ZH', CHI: 'ZH', SWE: 'SV',
-  NOR: 'NO', DAN: 'DA', TUR: 'TR', POL: 'PL', UND: 'UN'
-};
 
-function toTwoLetterCode(raw) {
-  if (!raw) return 'UN';
-  const clean = String(raw).trim().toUpperCase();
-  if (LANG_META[clean]) return clean;
-  if (ISO_3_TO_2[clean]) return ISO_3_TO_2[clean];
-  return clean;
-};
+    const ISO_3_TO_2 = {
+      ENG: 'EN', KOR: 'KO', SPA: 'ES', FRA: 'FR', FRE: 'FR',
+      JPN: 'JA', DEU: 'DE', GER: 'DE', ITA: 'IT', POR: 'PT',
+      HIN: 'HI', TEL: 'TE', TAM: 'TA', ZHO: 'ZH', CHI: 'ZH',
+      SWE: 'SV', NOR: 'NO', NOB: 'NO', NNO: 'NO', DAN: 'DA',
+      FIN: 'FI', NLD: 'NL', DUT: 'NL', TUR: 'TR', POL: 'PL',
+      RUS: 'RU', ARA: 'AR', CES: 'CS', CZE: 'CS', ELL: 'EL',
+      GRE: 'EL', HEB: 'HE', HUN: 'HU', IND: 'ID', RON: 'RO',
+      RUM: 'RO', THA: 'TH', VIE: 'VI', FIL: 'TL', TGL: 'TL',
+      UKR: 'UK', UND: 'UN'
+    };
+
+    const displayNames = typeof Intl !== 'undefined' && Intl.DisplayNames
+      ? new Intl.DisplayNames(['en'], { type: 'language' })
+      : null;
+
+    function toTwoLetterCode(raw) {
+      if (!raw) return 'UN';
+      const clean = String(raw).trim().toUpperCase();
+      if (!clean || clean === 'UNKNOWN' || clean === 'UND') return 'UN';
+      if (LANG_META[clean]) return clean;
+      if (ISO_3_TO_2[clean]) return ISO_3_TO_2[clean];
+      return clean;
+    }
+
+    function getReadableLanguage(code) {
+      if (!code || code === 'UN') return 'Unknown';
+      if (LANG_META[code]) return LANG_META[code].name;
+      if (displayNames) {
+        try {
+          const name = displayNames.of(code.toLowerCase());
+          if (name) return name.charAt(0).toUpperCase() + name.slice(1);
+        } catch {}
+      }
+      return code;
+    }
 
     const DEMO_CATALOG = [
       {
@@ -736,19 +778,27 @@ function toTwoLetterCode(raw) {
     let workerUrl = localStorage.getItem('netdub_worker_url') || '/api/shows';
     let searchDebounceTimer = null;
 
-    // Normalize an API item from functions/api/shows.js to the UI schema
     function mapApiShow(show) {
-      const rawLang = show.nativeCode || show.originalLanguage || show.original_language || 'UN';
+      const rawLang =
+        show.originalLanguage ||
+        show.original_language ||
+        show.nativeCode ||
+        show.language ||
+        'UN';
       const code = toTwoLetterCode(rawLang);
-      const meta = LANG_META[code] || { name: code === 'UN' ? 'Unknown' : code, flag: '🌐', category: 'Nordic/Other' };
+      const meta = LANG_META[code] || {
+        name: getReadableLanguage(code),
+        flag: '🌐',
+        category: 'Nordic/Other'
+      };
 
       const rawDubs = Array.isArray(show.audioDubs)
         ? show.audioDubs
         : (Array.isArray(show.dubs) ? show.dubs : []);
       const audioDubs = rawDubs.map(d => {
         const up = toTwoLetterCode(d);
-        if (LANG_META[up]) return up === code ? `${LANG_META[up].name} (Original)` : LANG_META[up].name;
-        return d;
+        const label = getReadableLanguage(up);
+        return up === code ? `${label} (Original)` : label;
       });
       if (audioDubs.length === 0 && code !== 'UN') {
         audioDubs.push(`${meta.name} (Original)`);
@@ -759,7 +809,7 @@ function toTwoLetterCode(raw) {
         const str = String(s);
         const isCC = str.includes('(CC)') || str.includes('[CC]');
         const cleanCode = toTwoLetterCode(str.replace(/\s*\(CC\)|\s*\[CC\]/g, '').trim());
-        const label = LANG_META[cleanCode] ? LANG_META[cleanCode].name : cleanCode;
+        const label = getReadableLanguage(cleanCode);
         return isCC ? `${label} [CC]` : label;
       });
 
@@ -770,14 +820,16 @@ function toTwoLetterCode(raw) {
         type: show.type || 'Series',
         genre: Array.isArray(show.genres) && show.genres.length ? show.genres.slice(0, 2).join(' • ') : (show.genre || 'Netflix'),
         rating: show.rating ? String(show.rating) : '—',
-        nativeLang: show.nativeLang || meta.name,
+        nativeLang: meta.name,
         nativeCode: code,
-        flag: show.flag || meta.flag,
-        category: show.category || meta.category,
+        flag: meta.flag,
+        category: meta.category,
         director: show.director || 'N/A',
         cast: show.cast || 'See Netflix for full cast',
         synopsis: show.synopsis || show.overview || 'No synopsis available.',
-        confidence: show.confidence || `Original production language reported as ${meta.name} (${code}) via Streaming Availability API.`,
+        confidence: code === 'UN'
+          ? 'Original production language was not returned for this title.'
+          : `Original production language reported as ${meta.name} (${code}) via Streaming Availability API & TMDB.`,
         audioDubs,
         subtitles,
         backdropUrl: show.backdropUrl || show.backdrop || '',
@@ -813,8 +865,8 @@ function toTwoLetterCode(raw) {
       try {
         const separator = workerUrl.includes('?') ? '&' : '?';
         const endpoint = query.trim()
-          ? `${workerUrl}${separator}q=${encodeURIComponent(query.trim())}`
-          : workerUrl;
+          ? `${workerUrl}${separator}q=${encodeURIComponent(query.trim())}&v=2`
+          : `${workerUrl}${separator}v=2`;
 
         const res = await fetch(endpoint);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
