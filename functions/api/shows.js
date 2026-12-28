@@ -174,3 +174,27 @@ async function enrichWithTmdb(shows, env) {
   return Promise.all(
     shows.map(async (show) => {
       if (show.originalLanguage !== "UNKNOWN") return show;
+      const lang = await fetchTmdbOriginalLanguage(show, env.TMDB_TOKEN);
+      return { ...show, originalLanguage: lang };
+    })
+  );
+}
+
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type"
+  };
+}
+
+function jsonResponse(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      ...corsHeaders(),
+      ...extraHeaders
+    }
+  });
+}
