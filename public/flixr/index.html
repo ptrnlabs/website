@@ -46,9 +46,27 @@ footer,#finish{text-align:center}
 dialog{width:min(94%,480px);background:#111927;border:1px solid var(--line);border-radius:22px;padding:22px;max-height:86svh}
 dialog::backdrop{background:#030811dd}
 h2{margin:0}
-.item{padding:16px 0;border-top:1px solid var(--line)}
-.item a{display:block;font-size:14px;margin-top:6px}
 @media(max-height:720px){header{padding-block:8px}main{padding-top:6px}section{padding-top:60px}#summary{-webkit-line-clamp:3}.actions{margin:10px 0}.actions span{width:48px;height:48px}}
+dialog{width:min(96vw,850px);max-width:none;padding:0 0 28px;overflow-x:hidden;background:radial-gradient(ellipse at 50% 46%,#27374e,#101724 70%);text-align:center}
+dialog nav{padding:18px 22px 0;margin:0}
+dialog nav b{letter-spacing:.16em;font-size:11px}
+dialog h2{font-size:32px;letter-spacing:-1px}
+#filters,#controls{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 22px}
+#filters{flex-wrap:wrap}
+#filters button{font-size:13px;padding:7px 14px}
+#filters [aria-pressed=true],#restart{background:var(--mint);color:#081522}
+#stage{position:relative;height:var(--height);--height:min(42svh,76vw,350px);perspective:1100px;touch-action:pan-y;user-select:none;overflow:clip;overflow-clip-margin:10px;transform-style:flat}
+.cover{position:absolute;top:1%;left:50%;width:calc(var(--height)*.79);height:98%;padding:0;border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#36506a,#492849);box-shadow:0 14px 32px #02061080;isolation:isolate;text-align:left;transition:transform .38s ease,opacity .3s;transform:translateX(-50%) translateX(var(--shift)) translateZ(var(--depth)) rotateY(var(--angle))}
+.cover img{z-index:-1;pointer-events:none}
+.cover span{position:absolute;bottom:0;width:100%;padding:50px 16px 18px;background:linear-gradient(transparent,#050810f5);font-size:clamp(17px,4vw,25px);font-weight:800;letter-spacing:-.6px;line-height:1.12}
+.cover small{display:block;font-size:12px;letter-spacing:0;margin-bottom:7px;color:var(--mint)}
+#controls{margin:22px 0 12px}
+#controls button{width:42px;height:42px;padding:0;font-size:21px}
+#position{min-width:62px;font-variant-numeric:tabular-nums}
+#info{margin:0 15px 12px;font-size:14px}
+#open{display:inline-block;font-weight:700;text-decoration:none}
+#empty{padding:50px 25px}
+@media(prefers-reduced-motion:reduce){.cover{transition:none}}
 </style>
 </head>
 <body>
@@ -68,14 +86,28 @@ h2{margin:0}
 <button data-vote="like"><span aria-hidden="true">♥</span>Like</button>
 </div>
 </div>
-<div id="finish" hidden><h1>That’s the deck.</h1><p id="result"></p><button id="view">See my picks</button> <button id="restart">Review again</button></div>
+<div id="finish" hidden><h1>Round complete</h1><p id="result"></p><button id="view">See my picks</button> <button id="restart">Next round</button></div>
 <footer><div id="hint">Swipe left, up or right · Or use the arrow keys</div><div id="status" role="status"></div></footer>
 </main>
-<dialog id="list"><nav><h2>My picks</h2><button id="close">Close</button></nav><div id="items"></div></dialog>
+<dialog id="list" aria-labelledby="galleryTitle">
+<nav><b>FLIXR / COLLECTION</b><button id="close">Close</button></nav>
+<h2 id="galleryTitle">My picks</h2>
+<div id="filters" role="group" aria-label="Filter picks">
+<button data-filter="all">All</button><button data-filter="like">Liked</button><button data-filter="unseen">Haven’t seen</button>
+</div>
+<p id="empty" hidden></p>
+<div id="gallery">
+<div id="stage" aria-label="Show covers"></div>
+<div id="controls"><button id="prev" aria-label="Previous show">←</button><small id="position"></small><button id="next" aria-label="Next show">→</button></div>
+<p id="info" aria-live="polite"></p>
+<a id="open" target="_blank" rel="noopener noreferrer">Open in Netflix ↗</a>
+</div>
+</dialog>
 <script>
 const samples = [
   {
     "title": "Stranger Things",
+    "rating": "8.7",
     "year": "2016",
     "originalLanguage": "EN",
     "genres": [
@@ -87,6 +119,7 @@ const samples = [
   },
   {
     "title": "Squid Game",
+    "rating": "8.0",
     "year": "2021",
     "originalLanguage": "KO",
     "genres": [
@@ -98,6 +131,7 @@ const samples = [
   },
   {
     "title": "Dark",
+    "rating": "8.7",
     "year": "2017",
     "originalLanguage": "DE",
     "genres": [
@@ -109,6 +143,7 @@ const samples = [
   },
   {
     "title": "Lupin",
+    "rating": "7.5",
     "year": "2021",
     "originalLanguage": "FR",
     "genres": [
@@ -120,6 +155,7 @@ const samples = [
   },
   {
     "title": "Money Heist (La Casa de Papel)",
+    "rating": "8.2",
     "year": "2017",
     "originalLanguage": "ES",
     "genres": [
@@ -131,6 +167,7 @@ const samples = [
   },
   {
     "title": "The Crown",
+    "rating": "8.6",
     "year": "2016",
     "originalLanguage": "EN",
     "genres": [
@@ -142,6 +179,7 @@ const samples = [
   },
   {
     "title": "Ozark",
+    "rating": "8.5",
     "year": "2017",
     "originalLanguage": "EN",
     "genres": [
@@ -153,6 +191,7 @@ const samples = [
   },
   {
     "title": "Beef",
+    "rating": "8.0",
     "year": "2023",
     "originalLanguage": "EN",
     "genres": [
@@ -164,6 +203,7 @@ const samples = [
   },
   {
     "title": "Wednesday",
+    "rating": "8.1",
     "year": "2022",
     "originalLanguage": "EN",
     "genres": [
@@ -175,6 +215,7 @@ const samples = [
   },
   {
     "title": "Alice in Borderland",
+    "rating": "7.7",
     "year": "2020",
     "originalLanguage": "JA",
     "genres": [
@@ -186,6 +227,7 @@ const samples = [
   },
   {
     "title": "Narcos",
+    "rating": "8.8",
     "year": "2015",
     "originalLanguage": "ES",
     "genres": [
@@ -197,6 +239,7 @@ const samples = [
   },
   {
     "title": "Baby Reindeer",
+    "rating": "7.7",
     "year": "2024",
     "originalLanguage": "EN",
     "genres": [
@@ -208,6 +251,7 @@ const samples = [
   },
   {
     "title": "Bodies",
+    "rating": "7.3",
     "year": "2023",
     "originalLanguage": "EN",
     "genres": [
@@ -233,38 +277,78 @@ function netflix(show) {
   } catch { /* No direct link in sample data */ }
   return 'https://www.netflix.com/search?q=' + encodeURIComponent(show.title)
 }
-let shows = [], historyLog = [], key, drag
+const LIMIT = 7
+const id = show => String(show.id ?? show.title)
+let catalog = [], shows = [], historyLog = [], previous = [], key, drag
+function picksById() {
+  const latest = new Map()
+  for (const entry of [...previous,...historyLog]) {
+    latest.delete(id(entry.show))
+    latest.set(id(entry.show),entry)
+  }
+  return [...latest.values()]
+}
 function save() {
-  try { localStorage.setItem(key, JSON.stringify(historyLog)) }
+  try { localStorage.setItem(key, JSON.stringify({previous,shows,historyLog})) }
   catch { $('status').textContent = 'Storage unavailable. Picks last for this session.' }
 }
+// Keep every candidate eligible. Prefer familiar genres and ratings near the liked mean.
+function draw(pool, likes, random = Math.random) {
+  const ratings = likes.map(s => Number(s.rating)).filter(n => n > 0)
+  const mean = ratings.reduce((sum,n) => sum+n,0) / ratings.length
+  const weights = pool.map(show => {
+    const shared = likes.filter(s => s.genres?.some(g => show.genres?.includes(g))).length
+    const genre = shared / (likes.length || 1)
+    const rating = show.rating > 0 && ratings.length ? 1/(1+Math.abs(show.rating-mean)) : 0
+    return 1 + 2*genre + 2*rating
+  })
+  let roll = random()*weights.reduce((a,b) => a+b,0)
+  return pool[weights.findIndex(w => (roll -= w) < 0)] || pool.at(-1)
+}
+function fillRound() {
+  const entries = picksById()
+  const likes = entries.filter(x => x.vote === 'like').map(x => x.show)
+  const used = new Set(entries.map(x => id(x.show)))
+  const remaining = catalog.filter(s => !shows.some(t => id(t) === id(s)))
+  while (shows.length < LIMIT && remaining.length) {
+    const fresh = remaining.filter(s => !used.has(id(s)))
+    const pick = draw(fresh.length ? fresh : remaining,likes)
+    shows.push(pick)
+    remaining.splice(remaining.indexOf(pick),1)
+  }
+}
 function start(data, demo) {
-  shows = data
-  key = 'flixr:v1:' + (demo ? 'demo' : 'live')
-  $('source').textContent = demo ? 'Sample series · Live feed unavailable' : 'Netflix US · Series'
+  catalog = data
+  key = 'flixr:v2:' + (demo ? 'demo' : 'live')
+  $('source').textContent = demo ? 'Sample series · Demo' : 'Netflix US · Series'
   try {
     const saved = JSON.parse(localStorage.getItem(key))
-    if (Array.isArray(saved)) historyLog = saved.filter(x => x?.show?.title && Object.hasOwn(labels,x.vote))
+    const valid = x => x?.show?.title && Object.hasOwn(labels,x.vote)
+    if (saved?.shows?.length && saved.shows.length <= LIMIT && saved.shows.every(s=>s?.title)
+        && saved.historyLog.every((x,i)=>valid(x) && id(x.show)===id(saved.shows[i]))
+        && saved.previous.every(valid)) {
+      ;({previous,shows,historyLog} = saved)
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(key.replace(':v2:',':v1:')))
+      if (Array.isArray(legacy)) previous = legacy.filter(valid)
+    }
   } catch { $('status').textContent = 'Couldn’t restore saved picks.' }
+  if (!shows.length) fillRound()
+  save()
   render()
 }
-const id = show => String(show.id ?? show.title)
-function current() {
-  const seen = new Set(historyLog.map(x => id(x.show)))
-  return shows.find(s => !seen.has(id(s)))
-}
+function current() { return shows[historyLog.length] }
 function render() {
   drag = null
   card.style.transform = ''
   $('stamp').textContent = ''
   const show = current()
   $('undo').disabled = !historyLog.length
-  $('count').textContent = historyLog.filter(x => x.vote !== 'pass').length
+  $('count').textContent = picksById().filter(x => x.vote !== 'pass').length
   $('deck').hidden = $('hint').hidden = !show
   $('finish').hidden = !!show
   if (!show) {
-    $('result').textContent = historyLog.some(x => x.vote === 'unseen')
-      ? 'Your unseen shows are ranked by genres you liked.' : 'Review your likes or try the deck again.'
+    $('result').textContent = 'You reviewed ' + shows.length + ' shows. Your picks are saved on this device.'
     return
   }
   $('progress').textContent = (shows.indexOf(show)+1) + ' / ' + shows.length
@@ -281,6 +365,10 @@ function vote(choice) {
   const show = current()
   if (!show || !choice || $('list').open) return
   historyLog.push({show,vote:choice})
+  if (choice === 'like') {
+    shows.length = historyLog.length
+    fillRound()
+  }
   save()
   render()
 }
@@ -289,45 +377,96 @@ document.querySelectorAll('[data-vote]').forEach(button => {
 })
 $('undo').onclick = () => { historyLog.pop(); save(); render() }
 $('restart').onclick = () => {
-  if (confirm('Clear all picks and passes in this deck and start again?')) {
-    historyLog = []
-    save()
-    render()
-  }
+  previous = picksById()
+  historyLog = []
+  shows = []
+  fillRound()
+  save()
+  render()
 }
-function picks() {
-  const items = $('items')
-  items.replaceChildren()
-  const likes = historyLog.filter(x => x.vote === 'like')
-  const genres = new Set(likes.flatMap(x => x.show.genres || []))
-  const matches = x => (x.show.genres || []).filter(g => genres.has(g))
-  const unseen = historyLog.filter(x => x.vote === 'unseen')
-    .sort((a,b) => matches(b).length - matches(a).length)
-  if (!likes.length && !unseen.length) items.textContent = 'Swipe up to find shows to try, or right to save a favorite.'
-  for (const [name,group] of [['Haven’t seen',unseen],['Liked',likes]]) {
-    if (!group.length) continue
-    const heading = document.createElement('h3')
-    heading.textContent = name
-    items.append(heading)
-    for (const entry of group) {
-      const {show} = entry
-      const row = document.createElement('div')
-      row.className = 'item'
-      const link = document.createElement('a')
-      link.href = netflix(show)
-      link.target = '_blank'
-      link.rel = 'noopener noreferrer'
-      link.textContent = 'Open in Netflix ↗'
-      const reason = entry.vote === 'unseen' && matches(entry).length ? ' · Matches ' + matches(entry).join(', ') : ''
-      row.textContent = show.title + ' · ' + language(show.originalLanguage) + reason
-      row.append(link)
-      items.append(row)
+let collection = [], selected = 0
+const stage = $('stage')
+function focusCover(index) {
+  if (!collection.length) return
+  selected = (index + collection.length) % collection.length
+  const entry = collection[selected]
+  const show = entry.show
+  Array.from(stage.children).forEach((button,i) => {
+    let offset = i-selected
+    if (offset > collection.length/2) offset -= collection.length
+    if (offset < -collection.length/2) offset += collection.length
+    const distance = Math.abs(offset)
+    button.style.setProperty('--shift',offset*69+'%')
+    button.style.setProperty('--depth',-distance*235+'px')
+    button.style.setProperty('--angle',-Math.sign(offset)*14+'deg')
+    button.style.zIndex = 5-distance
+    button.style.opacity = distance > 2 ? 0 : 1-distance*.22
+    button.style.pointerEvents = distance > 2 ? 'none' : 'auto'
+    button.tabIndex = distance ? -1 : 0
+    button.setAttribute('aria-hidden',String(distance>2))
+    button.setAttribute('aria-current',String(!distance))
+  })
+  $('position').textContent = (selected+1)+' / '+collection.length
+  $('info').textContent = [show.title, language(show.originalLanguage), show.rating && '★ '+show.rating,...(show.genres||[]).slice(0,2)].filter(Boolean).join(' · ')
+  $('open').href = netflix(show)
+}
+function filterPicks(filter) {
+  document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.filter === filter)))
+  collection = picksById().reverse().filter(x => x.vote !== 'pass' && (filter==='all' || x.vote===filter))
+  $('empty').hidden = !!collection.length
+  $('empty').textContent = filter==='like' ? 'Swipe right to add a favorite.' : filter==='unseen' ? 'Swipe up to save a show you haven’t seen.' : 'Swipe right or up to add your first pick.'
+  $('gallery').hidden = !collection.length
+  $('prev').disabled = $('next').disabled = collection.length < 2
+  stage.replaceChildren()
+  collection.forEach(({show,vote},i) => {
+    const button = document.createElement('button')
+    button.className = 'cover'
+    button.onclick = () => focusCover(i)
+    if (show.backdrop) {
+      const image = document.createElement('img')
+      image.alt = ''
+      image.draggable = false
+      image.onerror = () => image.remove()
+      image.src = show.backdrop
+      button.append(image)
     }
-  }
+    const caption = document.createElement('span')
+    const tag = document.createElement('small')
+    tag.textContent = vote==='like' ? '♥ Liked' : '↑ Haven’t seen'
+    caption.append(tag,show.title)
+    button.append(caption)
+    stage.append(button)
+  })
+  focusCover(0)
+}
+document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => filterPicks(b.dataset.filter))
+$('library').onclick = $('view').onclick = () => {
+  filterPicks('all')
   $('list').showModal()
 }
-$('library').onclick = $('view').onclick = picks
 $('close').onclick = () => $('list').close()
+$('prev').onclick = () => focusCover(selected-1)
+$('next').onclick = () => focusCover(selected+1)
+$('list').onkeydown = e => {
+  if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+    e.preventDefault()
+    focusCover(selected + (e.key==='ArrowLeft' ? -1 : 1))
+  }
+}
+let origin
+stage.onpointerdown = e => {
+  if (e.isPrimary && e.button===0) origin = e
+}
+stage.onpointermove = e => {
+  if (origin?.pointerId===e.pointerId && Math.abs(e.clientX-origin.clientX)>10) stage.setPointerCapture(e.pointerId)
+}
+stage.onpointercancel = () => { origin = null }
+stage.onpointerup = e => {
+  if (origin?.pointerId !== e.pointerId) return
+  const dx = e.clientX-origin.clientX
+  origin = null
+  if (Math.abs(dx)>40) focusCover(selected-Math.sign(dx))
+}
 document.addEventListener('keydown', e => {
   const choice = {ArrowLeft:'pass',ArrowUp:'unseen',ArrowRight:'like'}[e.key]
   if (choice && !e.repeat && !e.altKey && !e.metaKey && !e.ctrlKey && !$('list').open && current()) {
