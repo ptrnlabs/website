@@ -1,944 +1,410 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import type { MouseEvent } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import AudienceClusterCanvas from './components/AudienceClusterCanvas';
 import {
-  ArrowRight,
-  Brain,
-  CircleDot,
-  FlaskConical,
-  Focus,
-  Menu,
-  RotateCcw,
-  Sparkle,
-  Sun,
-  Target,
-  Waves,
-  X,
-} from 'lucide-react';
-import facebookHero from './assets/facebookhomepage_reclaim.png';
-import bottleSideBySide from './assets/BottleSideBySide.png';
-import reclaimFront from './assets/reclaim_front-removebg.png';
+  FocusWaveform,
+  NetDubSignalCanvas,
+  SignalLabOrbitCanvas,
+} from './components/AnimatedWaves';
 
-const fadeUp = {
-  initial: { opacity: 1, y: 0 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-80px' },
-  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
-};
+// Update with your LinkedIn profile URL when ready
+const LINKEDIN_URL = '#';
 
-const navItems = [
-  { label: 'Product', href: '#product' },
-  { label: 'How It Works', href: '#how-it-works' },
-  { label: 'Science', href: '#science' },
-  { label: 'About', href: '#problem' },
-];
-
-const problemCards = [
+const FOCUS_AREAS = [
   {
-    icon: Waves,
-    title: 'Constant stimulation',
-    text: 'Your attention is under attack 24/7.',
+    id: 'pattern-recognition',
+    variant: 'crimson' as const,
+    title: 'Audience Pattern Recognition',
+    description:
+      'Uncovering intent, behavior, and cohort signals across fragmented user journeys.',
+    accentHover: 'hover:border-rose-500/35',
   },
   {
-    icon: RotateCcw,
-    title: 'Automatic loops',
-    text: 'Habits run on autopilot. Not by choice.',
+    id: 'signal-measurement',
+    variant: 'indigo' as const,
+    title: 'Signal & Measurement Architecture',
+    description:
+      'Clean attribution, conversion tracking, and automated data pipelines built for real-world edge cases.',
+    accentHover: 'hover:border-indigo-500/35',
   },
   {
-    icon: Sun,
-    title: 'Eroded self-control',
-    text: 'Over time, willpower runs out.',
+    id: 'ai-mvps',
+    variant: 'emerald' as const,
+    title: 'AI-Accelerated MVPs',
+    description:
+      'Pairing tight product scoping with AI workflows to go from hypothesis to live deployment in days.',
+    accentHover: 'hover:border-emerald-500/35',
   },
-];
+] as const;
 
-const insightCards = [
-  { icon: Target, title: 'Triggers', text: 'External cues that spark behavior.' },
-  { icon: ArrowRight, title: 'Responses', text: 'The behavior you automatically take.' },
-  { icon: Sparkle, title: 'Reinforcement', text: 'The reward that locks it in.' },
-];
+const NETDUB_STACK = [
+  'Cloudflare Pages',
+  'Pages Functions',
+  'Streaming Availability API',
+  'TMDB',
+] as const;
 
-const ingredients = [
-  {
-    icon: Brain,
-    title: 'NAC',
-    text: 'Supports impulse regulation*',
-    detailTitle: 'N-Acetyl-L-Cysteine (NAC)',
-    detail:
-      "NAC is a powerful amino acid derivative that helps support the brain's natural balance and resilience. It plays a key role in regulating glutamate, a neurotransmitter involved in impulse control and decision-making. By supporting this system, NAC may help reduce compulsive behaviors and cravings, making it easier to pause, reset, and choose a better response.",
-  },
-  {
-    icon: Waves,
-    title: 'Glycine',
-    text: 'Promotes calm focus*',
-    detailTitle: 'Glycine',
-    detail:
-      'Glycine is a calming amino acid that supports relaxation and mental clarity. It helps regulate the nervous system, promoting a more balanced state of mind during moments of stress or temptation. By reducing overstimulation and supporting cognitive function, glycine helps create the space needed to think clearly and respond intentionally rather than react automatically.',
-  },
-  {
-    icon: Sun,
-    title: 'Vitamin C',
-    text: 'Supports recovery*',
-    detailTitle: 'Vitamin C',
-    detail:
-      'Vitamin C is an essential nutrient that supports overall brain and body function. It plays a role in neurotransmitter production and helps protect against oxidative stress, which can impact mood and decision-making. By supporting recovery and mental resilience, Vitamin C helps keep your system functioning at its best, especially during periods of stress or habit change.',
-  },
-];
-
-const homeNavItems = [
-  { label: 'Product', href: '#product' },
-  { label: 'How It Works', href: '#how-it-works' },
-  { label: 'Science', href: '#science' },
-  { label: 'About', href: '#about' },
-];
-
-const homeBeliefCards = [
-  {
-    icon: Waves,
-    title: 'Constant stimulation',
-    text: 'Your attention is under attack 24/7.',
-  },
-  {
-    icon: RotateCcw,
-    title: 'Automatic loops',
-    text: 'Habits run on autopilot. Not by choice.',
-  },
-  {
-    icon: Sun,
-    title: 'Eroded self-control',
-    text: 'Over time, willpower runs out.',
-  },
-];
-
-const approachCards = [
-  { icon: CircleDot, title: 'Inputs', text: 'The signals and conditions shaping each decision.' },
-  { icon: Target, title: 'Triggers', text: 'The cues that activate automatic behavior.' },
-  { icon: RotateCcw, title: 'Loops', text: 'The patterns that keep actions repeating.' },
-];
-
-const principleCards = [
-  { title: 'Control over chaos', text: 'Build the pause before the pattern takes over.' },
-  { title: 'Clarity over noise', text: 'Create cleaner conditions for better decisions.' },
-  { title: 'Systems over willpower', text: 'Change the environment around the behavior.' },
-  { title: 'Progress over perfection', text: 'Move one decision at a time.' },
-];
-
-function Logo() {
+function SignalNodeMark() {
   return (
-    <a className="logo" href="/reclaim/" aria-label="PTRN Labs Reclaim">
-      PTRN LABS
-    </a>
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 22 22"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        d="M4.5 16L9.5 10.5L13.5 13L17.5 6"
+        stroke="#64748b"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="4.5" cy="16" r="2.1" fill="#94a3b8" />
+      <circle cx="9.5" cy="10.5" r="2.2" fill="#ffffff" />
+      <circle cx="13.5" cy="13" r="2.1" fill="#818cf8" />
+      <circle cx="17.5" cy="6" r="2.3" fill="#e50914" />
+    </svg>
   );
 }
 
-function Header({ onJoinClick }: { onJoinClick: () => void }) {
-  return (
-    <header className="site-header">
-      <div className="section-inner header-inner">
-        <Logo />
-        <nav aria-label="Primary navigation">
-          {navItems.map((item) => (
-            <a key={item.label} href={item.href}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        <button className="button button-dark header-cta" type="button" onClick={onJoinClick}>
-          Join Early Access
-        </button>
-        <button className="menu-button" type="button" aria-label="Open menu">
-          <Menu />
-        </button>
-      </div>
-    </header>
-  );
-}
+export default function App() {
+  const prefersReducedMotion = useReducedMotion();
 
-function StatStrip() {
-  return (
-    <div className="stat-strip" aria-label="Product stats">
-      <div>
-        <CircleDot />
-        <strong>90</strong>
-        <span>Capsules</span>
-      </div>
-      <div>
-        <FlaskConical />
-        <strong>Dietary</strong>
-        <span>Supplement</span>
-      </div>
-      <div>
-        <Focus />
-        <strong>Third Party</strong>
-        <span>Tested</span>
-      </div>
-    </div>
-  );
-}
-
-type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
-
-function WaitlistForm() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [company, setCompany] = useState('');
-  const [status, setStatus] = useState<FormStatus>('idle');
-  const [message, setMessage] = useState('');
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const handleSmoothScroll = (event: MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    const element = document.getElementById(targetId);
+    if (!element) return;
     event.preventDefault();
+    element.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
 
-    setStatus('submitting');
-    setMessage('');
+  const isExternalLinkedIn = LINKEDIN_URL !== '#';
 
-    try {
-      const response = await fetch('/api/waitlist', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          company,
-          source: 'reclaim-landing-page',
-          path: window.location.pathname,
-        }),
-      });
-
-      const isJsonResponse = response.headers.get('content-type')?.includes('application/json');
-      const result = isJsonResponse ? ((await response.json()) as { message?: string }) : {};
-
-      if (!response.ok) {
-        throw new Error(result.message || 'Something went wrong. Please try again.');
-      }
-
-      if (!isJsonResponse) {
-        throw new Error('Email capture is not available in this local preview.');
-      }
-
-      setName('');
-      setEmail('');
-      setCompany('');
-      setStatus('success');
-      setMessage(result.message || "You're on the list. Watch your inbox for launch updates.");
-    } catch (error) {
-      setStatus('error');
-      setMessage(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
-    }
-  }
+  const revealProps = (delay = 0) =>
+    prefersReducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 16 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] as const },
+        };
 
   return (
-    <form className="email-form" onSubmit={handleSubmit}>
-      <label className="visually-hidden" htmlFor="waitlist-name">
-        Name
-      </label>
-      <input
-        id="waitlist-name"
-        type="text"
-        value={name}
-        autoComplete="name"
-        placeholder="Your name"
-        required
-        disabled={status === 'submitting'}
-        onChange={(event) => setName(event.target.value)}
-      />
-      <label className="visually-hidden" htmlFor="waitlist-email">
-        Email address
-      </label>
-      <input
-        id="waitlist-email"
-        type="email"
-        value={email}
-        autoComplete="email"
-        placeholder="Enter your email address"
-        required
-        disabled={status === 'submitting'}
-        onChange={(event) => setEmail(event.target.value)}
-      />
-      <label className="honeypot-field" htmlFor="waitlist-company">
-        Company
-        <input
-          id="waitlist-company"
-          type="text"
-          value={company}
-          tabIndex={-1}
-          autoComplete="off"
-          onChange={(event) => setCompany(event.target.value)}
-        />
-      </label>
-      <button className="button button-dark" type="submit" disabled={status === 'submitting'}>
-        {status === 'submitting' ? 'Joining...' : 'Join Early Access'}
-      </button>
-      {message && (
-        <p className={`form-message form-message-${status}`} role="status">
-          {message}
-        </p>
-      )}
-    </form>
-  );
-}
-
-function SectionLabel({ children }: { children: ReactNode }) {
-  return <p className="eyebrow">{children}</p>;
-}
-
-function Section({
-  id,
-  tone = 'light',
-  className = '',
-  children,
-}: {
-  id?: string;
-  tone?: 'light' | 'warm' | 'dark';
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} className={`home-section home-section-${tone} ${className}`}>
-      <div className="section-inner">{children}</div>
-    </section>
-  );
-}
-
-function Button({
-  href,
-  variant = 'dark',
-  children,
-}: {
-  href: string;
-  variant?: 'dark' | 'light';
-  children: ReactNode;
-}) {
-  return (
-    <a className={`button ${variant === 'dark' ? 'button-dark' : 'button-light'}`} href={href}>
-      {children}
-    </a>
-  );
-}
-
-function IconCircle({ children }: { children: ReactNode }) {
-  return <span className="icon-circle">{children}</span>;
-}
-
-function Card({
-  title,
-  text,
-  icon,
-  tone = 'light',
-  index,
-}: {
-  title: string;
-  text: string;
-  icon?: ReactNode;
-  tone?: 'light' | 'dark';
-  index?: string;
-}) {
-  return (
-    <motion.article className={`home-card home-card-${tone}`} {...fadeUp}>
-      {index && <span className="home-card-index">{index}</span>}
-      {icon && <IconCircle>{icon}</IconCircle>}
-      <h3>{title}</h3>
-      <p>{text}</p>
-    </motion.article>
-  );
-}
-
-function HomeLogo() {
-  return (
-    <a className="logo" href="/" aria-label="PTRN Labs home">
-      PTRN LABS
-    </a>
-  );
-}
-
-function HomeHeader() {
-  return (
-    <header className="site-header">
-      <div className="section-inner header-inner">
-        <HomeLogo />
-        <nav aria-label="Primary navigation">
-          {homeNavItems.map((item) => (
-            <a key={item.label} href={item.href}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        <a className="button button-dark header-cta" href="#early-access">
-          Join Early Access
-        </a>
-      </div>
-    </header>
-  );
-}
-
-function HomeHero() {
-  return (
-    <Section className="home-hero">
-      <div className="home-hero-grid">
-        <motion.div className="home-hero-copy" {...fadeUp}>
-          <SectionLabel>PTRN Labs</SectionLabel>
-          <h1>Rewriting human behavior.</h1>
-          <p>We build systems to help people take back control of their habits.</p>
-          <p className="home-secondary-line">
-            Because behavior isn&apos;t a willpower problem. It&apos;s a pattern problem.
-          </p>
-          <div className="home-hero-actions">
-            <Button href="/reclaim/">Explore Reclaim</Button>
-            <Button href="#early-access" variant="light">
-              Join Early Access
-            </Button>
-          </div>
-          <div className="trust-row" aria-label="Product trust signals">
-            <span>Science-backed ingredients</span>
-            <span>Clean formulation</span>
-            <span>Designed for daily use</span>
-          </div>
-        </motion.div>
-        <motion.div className="home-hero-visual" {...fadeUp} transition={{ duration: 0.65, delay: 0.08 }}>
-          <div className="home-product-stage">
-            <img src={reclaimFront} alt="Reclaim supplement bottle" />
-            <span />
-          </div>
-        </motion.div>
-      </div>
-    </Section>
-  );
-}
-
-function HomeBelief() {
-  return (
-    <Section id="about" tone="dark" className="home-belief">
-      <motion.div className="home-copy-block dark-heading" {...fadeUp}>
-        <SectionLabel>The Belief</SectionLabel>
-        <h2>Most people don&apos;t lack discipline.</h2>
-        <p>
-          Modern life is engineered to pull your attention, shape your behavior, and keep you in
-          loops you didn&apos;t choose.
-        </p>
-        <p>Endless scrolling. Instant gratification. Constant stimulation.</p>
-        <p>Over time, these patterns become automatic.</p>
-        <p>We blame ourselves for a lack of control.</p>
-        <p>But what if the problem isn&apos;t you?</p>
-        <p>What if it&apos;s the system?</p>
-      </motion.div>
-      <div className="home-card-grid home-card-grid-3 home-card-grid-offset">
-        {homeBeliefCards.map(({ icon: Icon, title, text }, index) => (
-          <Card
-            key={title}
-            title={title}
-            text={text}
-            icon={<Icon />}
-            tone="dark"
-            index={`0${index + 1}`}
-          />
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-function HomeApproach() {
-  return (
-    <Section id="how-it-works">
-      <motion.div className="home-copy-block" {...fadeUp}>
-        <SectionLabel>Our Approach</SectionLabel>
-        <h2>Behavior is a system.</h2>
-        <p>
-          At PTRN Labs, we approach behavior the same way we approach any system: understand the
-          inputs, map the triggers, identify the loops, then change them.
-        </p>
-        <p>
-          Real change doesn&apos;t happen through willpower alone. It happens when you support both
-          the biological and behavioral systems behind decision-making.
-        </p>
-      </motion.div>
-      <div className="home-card-grid home-card-grid-3 home-card-grid-offset">
-        {approachCards.map(({ icon: Icon, title, text }, index) => (
-          <Card key={title} title={title} text={text} icon={<Icon />} index={`0${index + 1}`} />
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-function HomeNaturalSupport() {
-  return (
-    <Section id="product" tone="warm" className="home-natural">
-      <div className="home-split">
-        <motion.div className="home-copy-block" {...fadeUp}>
-          <SectionLabel>Natural Support</SectionLabel>
-          <h2>Built on natural, science-backed ingredients.</h2>
-          <p>Your ability to make decisions isn&apos;t just mental - it&apos;s biological.</p>
-          <p>
-            Neurotransmitters, stress response, and cognitive load all influence how you react in
-            the moment.
-          </p>
-          <p>
-            We focus on clean, well-researched ingredients that support impulse regulation, stress
-            resilience, and mental clarity.
-          </p>
-          <p>Not to override your behavior - but to support it.</p>
-        </motion.div>
-        <div className="ingredient-preview-grid">
-          {ingredients.map(({ icon: Icon, title, text }) => (
-            <Card key={title} title={title} text={text} icon={<Icon />} />
-          ))}
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-function HomeExpertise() {
-  return (
-    <Section id="science" tone="dark" className="home-expertise">
-      <motion.div className="home-copy-block dark-heading" {...fadeUp}>
-        <SectionLabel>Built From Systems Thinking</SectionLabel>
-        <h2>Small inputs drive large outcomes.</h2>
-        <p>
-          PTRN Labs was founded on years of experience building systems that influence behavior at
-          scale.
-        </p>
-        <p>
-          From digital platforms to decision engines, we&apos;ve seen how small inputs can shape
-          large outcomes.
-        </p>
-        <p>Now we&apos;re applying that same thinking to something more important: your habits.</p>
-        <p>
-          Because the same principles that shape behavior at scale can help people take control of
-          their own.
-        </p>
-      </motion.div>
-    </Section>
-  );
-}
-
-function HomePrinciples() {
-  return (
-    <Section>
-      <motion.div className="home-copy-block" {...fadeUp}>
-        <h2>What we stand for</h2>
-      </motion.div>
-      <div className="home-card-grid home-card-grid-4">
-        {principleCards.map((card, index) => (
-          <Card key={card.title} title={card.title} text={card.text} index={`0${index + 1}`} />
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-function HomeOutcome() {
-  return (
-    <Section className="home-outcome">
-      <motion.div className="home-outcome-copy" {...fadeUp}>
-        <SectionLabel>The Outcome</SectionLabel>
-        <h2>Take back control.</h2>
-        <p>
-          This isn&apos;t about becoming perfect.
-          <br />
-          It&apos;s about creating space.
-          <br />
-          Space to pause.
-          <br />
-          Space to think.
-          <br />
-          Space to choose.
-          <br />
-          One decision at a time.
-        </p>
-        <Button href="/reclaim/">Explore Reclaim</Button>
-      </motion.div>
-    </Section>
-  );
-}
-
-function HomeEmailForm() {
-  const [email, setEmail] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    console.log('PTRN Labs early access signup:', email);
-    setSubmitted(true);
-    setEmail('');
-  }
-
-  return (
-    <form className="home-email-form" onSubmit={handleSubmit}>
-      <label className="visually-hidden" htmlFor="home-email">
-        Email address
-      </label>
-      <input
-        id="home-email"
-        type="email"
-        value={email}
-        autoComplete="email"
-        placeholder="Enter your email address"
-        required
-        onChange={(event) => setEmail(event.target.value)}
-      />
-      <button className="button button-dark" type="submit">
-        Join Early Access
-      </button>
-      {submitted && (
-        <p className="form-message form-message-success" role="status">
-          You&apos;re on the list.
-        </p>
-      )}
-    </form>
-  );
-}
-
-function HomeEarlyAccess() {
-  return (
-    <section className="early-access home-early-access" id="early-access">
-      <div className="section-inner">
-        <motion.div className="waitlist-card" {...fadeUp}>
-          <h2>Join PTRN Labs</h2>
-          <p>Be the first to experience what we&apos;re building.</p>
-          <HomeEmailForm />
-          <small>No spam. Just launch updates and early access.</small>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-function HomeFooter() {
-  return (
-    <footer className="footer">
-      <div className="section-inner">
-        <div className="footer-top">
-          <HomeLogo />
-          <nav aria-label="Footer navigation">
-            {[...homeNavItems, { label: 'Contact', href: '#early-access' }].map((item) => (
-              <a href={item.href} key={item.label}>
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-        <p>
-          *These statements have not been evaluated by the Food and Drug Administration. This
-          product is not intended to diagnose, treat, cure, or prevent any disease.
-        </p>
-      </div>
-    </footer>
-  );
-}
-
-function HomePage() {
-  return (
-    <>
-      <HomeHeader />
-      <main>
-        <HomeHero />
-        <HomeBelief />
-        <HomeApproach />
-        <HomeNaturalSupport />
-        <HomeExpertise />
-        <HomePrinciples />
-        <HomeOutcome />
-        <HomeEarlyAccess />
-      </main>
-      <HomeFooter />
-    </>
-  );
-}
-
-function Hero({ onJoinClick }: { onJoinClick: () => void }) {
-  return (
-    <section className="hero-image-section" id="top" aria-label="PTRN Labs Reclaim hero">
-      <img src={facebookHero} alt="PTRN Labs Reclaim bottle with headline and trust benefits" />
-      <a className="hero-hotspot hero-hotspot-logo" href="#top" aria-label="PTRN Labs home" />
-      <button
-        className="hero-hotspot hero-hotspot-headline"
-        type="button"
-        onClick={onJoinClick}
-        aria-label="Join early access for Reclaim"
-      />
-      <a
-        className="hero-hotspot hero-hotspot-science"
-        href="#science"
-        aria-label="Learn about science-backed ingredients"
-      />
-      <a
-        className="hero-hotspot hero-hotspot-clean"
-        href="#product"
-        aria-label="Learn about the clean formulation"
-      />
-      <a
-        className="hero-hotspot hero-hotspot-daily"
-        href="#how-it-works"
-        aria-label="Learn how Reclaim is designed for daily use"
-      />
-      <a
-        className="hero-hotspot hero-hotspot-bottle"
-        href="#product"
-        aria-label="View Reclaim product details"
-      />
-    </section>
-  );
-}
-
-function Problem() {
-  return (
-    <section className="problem dark-section" id="problem">
-      <div className="section-inner">
-        <motion.div className="section-heading dark-heading" {...fadeUp}>
-          <SectionLabel>The Problem</SectionLabel>
-          <h2>You don't have a discipline problem.</h2>
-          <p>
-            Modern life is engineered to break your self-control. Endless scrolling. Instant
-            gratification. Constant stimulation. Over time, these patterns become automatic.
-          </p>
-        </motion.div>
-        <div className="problem-grid">
-          {problemCards.map(({ icon: Icon, title, text }) => (
-            <motion.article className="dark-card" key={title} {...fadeUp}>
-              <Icon />
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </motion.article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Insight() {
-  return (
-    <section className="insight light-section" id="science">
-      <div className="section-inner">
-        <motion.div className="section-heading" {...fadeUp}>
-          <SectionLabel>The Insight</SectionLabel>
-          <h2>Behavior is a system.</h2>
-          <p>
-            Every habit is driven by triggers, responses, and reinforcement. If you don't change
-            the system, you stay stuck in the loop.
-          </p>
-        </motion.div>
-        <div className="card-grid">
-          {insightCards.map(({ icon: Icon, title, text }) => (
-            <motion.article className="light-card" key={title} {...fadeUp}>
-              <Icon />
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </motion.article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Product() {
-  return (
-    <section className="product" id="product">
-      <div className="section-inner product-grid">
-        <motion.div className="product-copy" {...fadeUp}>
-          <SectionLabel>The Product</SectionLabel>
-          <h2>Meet Reclaim</h2>
-          <p>
-            Reclaim is designed to support impulse control and help create space between urge and
-            action.
-          </p>
-          <ul className="ingredient-list">
-            {ingredients.map(({ icon: Icon, title, text, detailTitle, detail }) => (
-              <li key={title} tabIndex={0}>
-                <span>
-                  <Icon />
-                </span>
-                <div>
-                  <strong>{title}</strong>
-                  <p>{text}</p>
-                </div>
-                <aside className="ingredient-overlay" aria-label={`${detailTitle} details`}>
-                  <h3>{detailTitle}</h3>
-                  <p>{detail}</p>
-                </aside>
-              </li>
-            ))}
-          </ul>
-          <StatStrip />
-        </motion.div>
-        <motion.div className="product-media" {...fadeUp} transition={{ duration: 0.65, delay: 0.08 }}>
-          <img src={reclaimFront} alt="Reclaim supplement bottle front" />
-          <span className="stone-base" />
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-function HowItWorks() {
-  const steps = [
-    ['1', 'Notice the pattern', 'Become aware of your triggers and habits.'],
-    ['2', 'Interrupt the response', 'Break the automatic loop before it takes over.'],
-    ['3', 'Make a better decision', 'Choose the action that aligns with your goals.'],
-  ];
-
-  return (
-    <section className="how dark-section" id="how-it-works">
-      <div className="section-inner">
-        <motion.div className="section-heading dark-heading" {...fadeUp}>
-          <SectionLabel>How It Works</SectionLabel>
-          <h2>Create space between urge and action.</h2>
-        </motion.div>
-        <div className="steps">
-          {steps.map(([number, title, text]) => (
-            <motion.article key={number} {...fadeUp}>
-              <span>{number}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </motion.article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Outcome() {
-  return (
-    <section className="outcome">
-      <div className="section-inner outcome-grid">
-        <motion.div className="outcome-copy" {...fadeUp}>
-          <SectionLabel>The Outcome</SectionLabel>
-          <h2>Take back control.</h2>
-          <p>
-            This isn't about perfection.
-            <br />
-            It's about building control, one decision at a time.
-          </p>
-        </motion.div>
-        <motion.div className="outcome-still" {...fadeUp} transition={{ duration: 0.65, delay: 0.08 }}>
-          <img src={bottleSideBySide} alt="Reclaim supplement bottle front and back labels" />
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-function EarlyAccess({ onJoinClick }: { onJoinClick: () => void }) {
-  return (
-    <section className="early-access" id="early-access">
-      <div className="section-inner">
-        <motion.div className="waitlist-card" {...fadeUp}>
-          <h2>Be first to experience Reclaim</h2>
-          <p>Join the early access list for launch updates and exclusive access.</p>
-          <button className="button button-dark" type="button" onClick={onJoinClick}>
-            Join Early Access
-          </button>
-          <small>No spam. Just launch updates and early access.</small>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-function WaitlistModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) {
-    return null;
-  }
-
-  return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
-      <motion.div
-        className="waitlist-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="waitlist-modal-title"
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        onMouseDown={(event) => event.stopPropagation()}
+    <div className="min-h-screen flex flex-col bg-[#0b0d12] text-slate-100 relative overflow-x-clip">
+      {/* Organic breathing atmospheric light blooms */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
       >
-        <button className="modal-close" type="button" aria-label="Close early access form" onClick={onClose}>
-          <X />
-        </button>
-        <SectionLabel>Early Access</SectionLabel>
-        <h2 id="waitlist-modal-title">Join the Reclaim waitlist</h2>
-        <p>Enter your name and email for launch updates and exclusive early access.</p>
-        <WaitlistForm />
-        <small>No spam. Just launch updates and early access.</small>
-      </motion.div>
+        <div className="ambient-bloom absolute -top-28 left-[32%] w-[540px] h-[540px] rounded-full bg-[radial-gradient(circle,rgba(229,9,20,0.13)_0%,rgba(229,9,20,0.03)_42%,transparent_70%)] blur-2xl" />
+        <div className="ambient-bloom-delayed absolute top-24 right-[4%] w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.12)_0%,rgba(99,102,241,0.05)_48%,transparent_72%)] blur-2xl" />
+        <div className="ambient-bloom absolute top-[46%] left-[44%] w-[460px] h-[460px] rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.1)_0%,transparent_70%)] blur-3xl" />
+      </div>
+
+      {/* Minimal Top Navigation */}
+      <header className="sticky top-0 z-40 bg-[#0b0d12]/80 backdrop-blur-xl border-b border-[#1e293b]/80">
+        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+          <a
+            href="#top"
+            onClick={(e) => handleSmoothScroll(e, 'top')}
+            className="inline-flex items-center gap-2.5 text-[15px] font-bold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0d12] rounded-md"
+          >
+            <SignalNodeMark />
+            <span>PTRN Labs</span>
+          </a>
+
+          <nav
+            aria-label="Primary navigation"
+            className="flex items-center gap-6 sm:gap-8 text-sm font-medium text-slate-400"
+          >
+            <a
+              href="#focus"
+              onClick={(e) => handleSmoothScroll(e, 'focus')}
+              className="hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded"
+            >
+              Focus
+            </a>
+            <a
+              href="#experiments"
+              onClick={(e) => handleSmoothScroll(e, 'experiments')}
+              className="hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded"
+            >
+              Experiments
+            </a>
+            <a
+              href={LINKEDIN_URL}
+              target={isExternalLinkedIn ? '_blank' : undefined}
+              rel={isExternalLinkedIn ? 'noopener noreferrer' : undefined}
+              className="inline-flex items-center gap-1 hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded"
+            >
+              <span>LinkedIn</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main id="top" className="flex-1 relative z-10">
+        {/* Lively Asymmetric Hero with Interactive Kinetic Audience Constellation */}
+        <section className="max-w-6xl mx-auto px-6 pt-14 pb-16 sm:pt-20 sm:pb-20 lg:pt-24 lg:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            {/* Left Copy & CTAs */}
+            <motion.div {...revealProps(0)} className="lg:col-span-6 xl:col-span-6">
+              <div className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide text-slate-300 bg-[#131720]/90 border border-[#1e293b] mb-6">
+                Data • AdTech • AI Product Lab
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-white leading-[1.06] [text-wrap:balance]">
+                Decoding patterns.
+                <br />
+                Shipping fast.
+              </h1>
+
+              <p className="mt-5 text-lg sm:text-xl font-medium text-slate-200 tracking-tight leading-snug [text-wrap:balance]">
+                PTRN Labs is an independent sandbox exploring audience pattern recognition, signal
+                measurement, and AI-built software.
+              </p>
+
+              <p className="mt-4 text-base text-slate-400 leading-relaxed max-w-xl">
+                Bridging enterprise adtech/data engineering with rapid AI development—turning messy
+                signals and everyday friction into clean, live tools.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <a
+                  href="#experiments"
+                  onClick={(e) => handleSmoothScroll(e, 'experiments')}
+                  className="inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm font-semibold bg-white text-[#0b0d12] hover:bg-slate-200 transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0d12]"
+                >
+                  Explore Experiments
+                </a>
+
+                <a
+                  href="/netdub/"
+                  className="group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-[#131720]/90 text-white border border-[#1e293b] hover:bg-[#191f2c] hover:border-slate-600 transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0d12]"
+                >
+                  <span>Launch NetDub</span>
+                  <ArrowRight
+                    className="w-4 h-4 text-[#e50914] transition-transform duration-150 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+            </motion.div>
+
+            {/* Right Interactive Kinetic Constellation */}
+            <motion.div {...revealProps(0.1)} className="lg:col-span-6 xl:col-span-6">
+              <AudienceClusterCanvas />
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Focus Areas (#focus) — 3 Animated Waveform Cards in a Single Row */}
+        <section
+          id="focus"
+          aria-labelledby="focus-heading"
+          className="max-w-6xl mx-auto px-6 py-12 sm:py-16 scroll-mt-16"
+        >
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+            <h2
+              id="focus-heading"
+              className="text-2xl sm:text-3xl font-bold tracking-tight text-white"
+            >
+              Focus Areas
+            </h2>
+            <p className="text-sm text-slate-400">
+              Where signal engineering meets rapid product shipping.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {FOCUS_AREAS.map((area, idx) => (
+              <motion.article
+                key={area.id}
+                {...revealProps(0.06 * (idx + 1))}
+                className={`flex flex-col justify-between rounded-2xl bg-[#131720]/85 border border-[#1e293b] ${area.accentHover} backdrop-blur-sm transition-colors duration-200 overflow-hidden`}
+              >
+                <div className="px-6 pt-6 pb-2">
+                  <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight leading-snug">
+                    {area.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm text-slate-400 leading-relaxed">
+                    {area.description}
+                  </p>
+                </div>
+
+                <div className="px-4 pb-4 pt-3">
+                  <FocusWaveform variant={area.variant} />
+                </div>
+              </motion.article>
+            ))}
+          </div>
+        </section>
+
+        {/* Live Experiments Grid (#experiments) */}
+        <section
+          id="experiments"
+          aria-labelledby="experiments-heading"
+          className="max-w-6xl mx-auto px-6 pt-10 pb-20 sm:pt-14 sm:pb-24 scroll-mt-16"
+        >
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+            <h2
+              id="experiments-heading"
+              className="text-2xl sm:text-3xl font-bold tracking-tight text-white"
+            >
+              Live Experiments
+            </h2>
+            <p className="text-sm text-slate-400">
+              Working web utilities built in the open.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Card 1 — NetDub (Live) */}
+            <motion.article
+              {...revealProps(0.1)}
+              className="group lg:col-span-7 flex flex-col justify-between rounded-2xl bg-[#131720]/90 border border-[#1e293b] hover:border-slate-600/90 backdrop-blur-sm transition-colors duration-200 overflow-hidden"
+            >
+              <div>
+                <div className="relative">
+                  <NetDubSignalCanvas />
+                  <div className="absolute top-4 left-6 flex items-center gap-2.5">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 backdrop-blur-sm">
+                      LIVE MVP
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-6 sm:p-8">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-white">
+                      Net<span className="text-[#e50914]">Dub</span>
+                    </h3>
+                    <span className="font-mono text-xs text-slate-500">/netdub/</span>
+                  </div>
+
+                  <p className="mt-3 text-sm sm:text-[15px] text-slate-300/90 leading-relaxed">
+                    A Netflix catalog inspector that normalizes inconsistent API language fields and
+                    enriches metadata via TMDB to filter by original production language, dubs, and
+                    subtitles/CC.
+                  </p>
+
+                  <div className="mt-6 flex flex-wrap gap-2" aria-label="Technology stack">
+                    {NETDUB_STACK.map((tech) => (
+                      <span
+                        key={tech}
+                        className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 bg-[#0b0d12]/90 border border-[#1e293b]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="px-6 py-5 sm:px-8 border-t border-[#1e293b]/80 flex items-center justify-between gap-4 bg-[#10141d]/70">
+                <a
+                  href="/netdub/"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#e50914] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded"
+                >
+                  <span>Launch App</span>
+                  <ArrowRight
+                    className="w-4 h-4 text-[#e50914] transition-transform duration-150 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+                <span className="text-xs text-slate-500">Live on ptrnlabs.com</span>
+              </div>
+            </motion.article>
+
+            {/* Card 2 — Experiment #02 (In Progress) */}
+            <motion.article
+              {...revealProps(0.16)}
+              className="lg:col-span-5 flex flex-col justify-between rounded-2xl bg-[#131720]/45 border border-dashed border-[#1e293b] hover:border-slate-600/80 backdrop-blur-sm transition-colors duration-200 overflow-hidden"
+            >
+              <div>
+                <div className="relative">
+                  <SignalLabOrbitCanvas />
+                  <div className="absolute top-4 left-6">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase text-amber-300/90 bg-amber-500/10 border border-amber-500/25 backdrop-blur-sm">
+                      IN PROGRESS
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-6 sm:p-8">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className="text-2xl font-bold tracking-tight text-slate-100">
+                      Audience / Signal Lab
+                    </h3>
+                    <span className="font-mono text-xs tabular-nums text-slate-500">#02</span>
+                  </div>
+
+                  <p className="mt-3 text-sm sm:text-[15px] text-slate-400 leading-relaxed">
+                    Next up: lightweight prototypes around audience clustering, tag auditing, and
+                    measurement workflows. Follow along on LinkedIn for build notes.
+                  </p>
+                </div>
+              </div>
+
+              <div className="px-6 py-5 sm:px-8 border-t border-dashed border-[#1e293b]/80 flex items-center justify-between gap-4">
+                <a
+                  href={LINKEDIN_URL}
+                  target={isExternalLinkedIn ? '_blank' : undefined}
+                  rel={isExternalLinkedIn ? 'noopener noreferrer' : undefined}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded"
+                >
+                  <span>Follow on LinkedIn</span>
+                  <ArrowUpRight className="w-4 h-4 text-slate-500" aria-hidden="true" />
+                </a>
+                <span className="text-xs text-slate-500">Prototyping</span>
+              </div>
+            </motion.article>
+          </div>
+        </section>
+      </main>
+
+      {/* Compact Footer */}
+      <footer className="relative z-10 border-t border-[#1e293b]/80 bg-[#0b0d12]/80">
+        <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
+          <p>© 2026 ptrnlabs.com — Pattern recognition, data, and AI product experiments.</p>
+          <div className="flex items-center gap-5">
+            <a
+              href="/netdub/"
+              className="hover:text-slate-300 transition-colors duration-150 whitespace-nowrap"
+            >
+              NetDub
+            </a>
+            <a
+              href="#focus"
+              onClick={(e) => handleSmoothScroll(e, 'focus')}
+              className="hover:text-slate-300 transition-colors duration-150 whitespace-nowrap"
+            >
+              Focus
+            </a>
+            <a
+              href="#experiments"
+              onClick={(e) => handleSmoothScroll(e, 'experiments')}
+              className="hover:text-slate-300 transition-colors duration-150 whitespace-nowrap"
+            >
+              Experiments
+            </a>
+            <a
+              href={LINKEDIN_URL}
+              target={isExternalLinkedIn ? '_blank' : undefined}
+              rel={isExternalLinkedIn ? 'noopener noreferrer' : undefined}
+              className="hover:text-slate-300 transition-colors duration-150 whitespace-nowrap"
+            >
+              LinkedIn
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
-
-function Footer() {
-  return (
-    <footer className="footer">
-      <div className="section-inner">
-        <div className="footer-top">
-          <Logo />
-          <nav aria-label="Footer navigation">
-            {[...navItems, { label: 'Contact', href: '#early-access' }].map((item) => (
-              <a href={item.href} key={item.label}>
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-        <p>
-          *These statements have not been evaluated by the Food and Drug Administration. This
-          product is not intended to diagnose, treat, cure, or prevent any disease.
-        </p>
-      </div>
-    </footer>
-  );
-}
-
-function App() {
-  const isReclaimPage = window.location.pathname.startsWith('/reclaim');
-  const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
-
-  if (!isReclaimPage) {
-    return <HomePage />;
-  }
-
-  return (
-    <>
-      <Header onJoinClick={() => setIsWaitlistOpen(true)} />
-      <main>
-        <Hero onJoinClick={() => setIsWaitlistOpen(true)} />
-        <Problem />
-        <Insight />
-        <Product />
-        <HowItWorks />
-        <Outcome />
-        <EarlyAccess onJoinClick={() => setIsWaitlistOpen(true)} />
-      </main>
-      <Footer />
-      <WaitlistModal isOpen={isWaitlistOpen} onClose={() => setIsWaitlistOpen(false)} />
-    </>
-  );
-}
-
-export default App;
-
-
