@@ -70,7 +70,7 @@ function FlixRArtwork() {
           @keyframes flixr-fan {
             0%, 70%, 100% { transform: rotate(calc(var(--turn) * 18deg)); }
             16% { transform: rotate(calc(var(--turn) * 12deg)); }
-            40% { transform: rotate(calc(var(--turn) * 23deg)); }
+            40% { transform: translateY(-9px) rotate(calc(var(--turn) * 23deg)); }
           }
           @keyframes flixr-lift {
             0%, 70%, 100% { transform: translateY(0); }
