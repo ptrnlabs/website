@@ -52,6 +52,41 @@ function FlixRArtwork() {
       aria-hidden="true"
     >
       <svg viewBox="0 0 360 148" className="h-full w-full" fill="none">
+        <style>{`
+          @media (prefers-reduced-motion: no-preference) {
+            .flixr-wing {
+              transform-origin: 180px 128px;
+              animation: flixr-fan 5.6s ease-in-out infinite;
+            }
+            .flixr-left { --turn: -1; }
+            .flixr-right { --turn: 1; }
+            .flixr-front { animation: flixr-lift 5.6s ease-in-out infinite; }
+            .flixr-play {
+              transform-origin: 180px 75px;
+              animation: flixr-pulse 5.6s ease-in-out infinite;
+            }
+            .flixr-halo { animation: flixr-glow-pulse 5.6s ease-in-out infinite; }
+          }
+          @keyframes flixr-fan {
+            0%, 70%, 100% { transform: rotate(calc(var(--turn) * 18deg)); }
+            16% { transform: rotate(calc(var(--turn) * 12deg)); }
+            40% { transform: rotate(calc(var(--turn) * 23deg)); }
+          }
+          @keyframes flixr-lift {
+            0%, 70%, 100% { transform: translateY(0); }
+            16% { transform: translateY(2px); }
+            40% { transform: translateY(-6px); }
+          }
+          @keyframes flixr-pulse {
+            0%, 28%, 62%, 100% { transform: scale(1); }
+            43% { transform: scale(1.16); }
+          }
+          @keyframes flixr-glow-pulse {
+            0%, 70%, 100% { opacity: .8; }
+            16% { opacity: .55; }
+            40% { opacity: 1; }
+          }
+        `}</style>
         <defs>
           <radialGradient id="flixr-glow">
             <stop stopColor="#34d399" stopOpacity=".24" />
@@ -62,19 +97,21 @@ function FlixRArtwork() {
             <stop offset="1" stopColor="#0b1825" />
           </linearGradient>
         </defs>
-        <ellipse cx="180" cy="82" rx="176" ry="90" fill="url(#flixr-glow)" />
+        <ellipse className="flixr-halo" cx="180" cy="82" rx="176" ry="90" fill="url(#flixr-glow)" />
         <g className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-1">
-          <g transform="rotate(-18 180 128)">
+          <g className="flixr-wing flixr-left" transform="rotate(-18 180 128)">
             <rect x="109" y="43" width="66" height="84" rx="10" fill="#202136" stroke="#a78bfa" />
             <path d="M119 103l17-23 13 12 16-21" stroke="#a78bfa" strokeWidth="2" />
           </g>
-          <g transform="rotate(18 180 128)">
+          <g className="flixr-wing flixr-right" transform="rotate(18 180 128)">
             <rect x="185" y="43" width="66" height="84" rx="10" fill="#13293c" stroke="#60a5fa" />
             <circle cx="232" cy="68" r="8" fill="#60a5fa" />
             <path d="M199 105l20-20 21 18" stroke="#60a5fa" strokeWidth="2" />
           </g>
-          <rect x="142" y="26" width="76" height="100" rx="12" fill="url(#flixr-glass)" stroke="#68f2cb" strokeWidth="1.5" />
-          <path d="M173 61l22 14-22 14z" fill="#68f2cb" />
+          <g className="flixr-front">
+            <rect x="142" y="26" width="76" height="100" rx="12" fill="url(#flixr-glass)" stroke="#68f2cb" strokeWidth="1.5" />
+            <path className="flixr-play" d="M173 61l22 14-22 14z" fill="#68f2cb" />
+          </g>
         </g>
       </svg>
     </div>
