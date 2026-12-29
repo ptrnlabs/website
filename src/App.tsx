@@ -38,11 +38,70 @@ const FOCUS_AREAS = [
   },
 ] as const;
 
-const NETDUB_STACK = [
+const STREAMING_STACK = [
   'Cloudflare Pages',
   'Pages Functions',
   'Streaming Availability API',
   'TMDB',
+] as const;
+
+function FlixRArtwork() {
+  return (
+    <div
+      className="flex h-[148px] items-center justify-center overflow-hidden border-b border-[#1e293b]/80 bg-[#0b0d12]/90"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 360 148" className="h-full w-full" fill="none">
+        <defs>
+          <radialGradient id="flixr-glow">
+            <stop stopColor="#34d399" stopOpacity=".24" />
+            <stop offset="1" stopColor="#34d399" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="flixr-glass" x2="1" y2="1">
+            <stop stopColor="#225954" />
+            <stop offset="1" stopColor="#0b1825" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="180" cy="82" rx="176" ry="90" fill="url(#flixr-glow)" />
+        <g className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-1">
+          <g transform="rotate(-18 180 128)">
+            <rect x="109" y="43" width="66" height="84" rx="10" fill="#202136" stroke="#a78bfa" />
+            <path d="M119 103l17-23 13 12 16-21" stroke="#a78bfa" strokeWidth="2" />
+          </g>
+          <g transform="rotate(18 180 128)">
+            <rect x="185" y="43" width="66" height="84" rx="10" fill="#13293c" stroke="#60a5fa" />
+            <circle cx="232" cy="68" r="8" fill="#60a5fa" />
+            <path d="M199 105l20-20 21 18" stroke="#60a5fa" strokeWidth="2" />
+          </g>
+          <rect x="142" y="26" width="76" height="100" rx="12" fill="url(#flixr-glass)" stroke="#68f2cb" strokeWidth="1.5" />
+          <path d="M173 61l22 14-22 14z" fill="#68f2cb" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+const LIVE_APPS = [
+  {
+    name: 'NetDub',
+    wordmark: <>Net<span className="text-[#e50914]">Dub</span></>,
+    path: '/netdub/',
+    Artwork: NetDubSignalCanvas,
+    description:
+      'A Netflix catalog inspector that normalizes inconsistent API language fields and enriches metadata via TMDB to filter by original production language, dubs, and subtitles/CC.',
+    hover: 'hover:text-[#e50914]',
+    accent: 'text-[#e50914]',
+  },
+  {
+    name: 'FlixR',
+    wordmark: <>Flix<span className="text-[#68f2cb]">R</span></>,
+    path: '/flixr/',
+    Artwork: FlixRArtwork,
+    description:
+      'What should you watch on Netflix tonight? Choose movies or series, then swipe through seven titles. FlixR uses your likes to suggest ten picks to explore.',
+    hover: 'hover:text-[#68f2cb]',
+    accent: 'text-[#68f2cb]',
+  },
 ] as const;
 
 function SignalNodeMark() {
@@ -265,67 +324,68 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Card 1 — NetDub (Live) */}
-            <motion.article
-              {...revealProps(0.1)}
-              className="group lg:col-span-7 flex flex-col justify-between rounded-2xl bg-[#131720]/90 border border-[#1e293b] hover:border-slate-600/90 backdrop-blur-sm transition-colors duration-200 overflow-hidden"
-            >
-              <div>
-                <div className="relative">
-                  <NetDubSignalCanvas />
-                  <div className="absolute top-4 left-6 flex items-center gap-2.5">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 backdrop-blur-sm">
-                      LIVE MVP
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-6 sm:p-8">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <h3 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-white">
-                      Net<span className="text-[#e50914]">Dub</span>
-                    </h3>
-                    <span className="font-mono text-xs text-slate-500">/netdub/</span>
-                  </div>
-
-                  <p className="mt-3 text-sm sm:text-[15px] text-slate-300/90 leading-relaxed">
-                    A Netflix catalog inspector that normalizes inconsistent API language fields and
-                    enriches metadata via TMDB to filter by original production language, dubs, and
-                    subtitles/CC.
-                  </p>
-
-                  <div className="mt-6 flex flex-wrap gap-2" aria-label="Technology stack">
-                    {NETDUB_STACK.map((tech) => (
-                      <span
-                        key={tech}
-                        className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 bg-[#0b0d12]/90 border border-[#1e293b]"
-                      >
-                        {tech}
+            {LIVE_APPS.map((app, index) => (
+              <motion.article
+                key={app.path}
+                {...revealProps(0.1 + index * 0.06)}
+                className="group lg:col-span-6 flex flex-col justify-between rounded-2xl bg-[#131720]/90 border border-[#1e293b] hover:border-slate-600/90 backdrop-blur-sm transition-colors duration-200 overflow-hidden"
+              >
+                <div>
+                  <div className="relative">
+                    <app.Artwork />
+                    <div className="absolute top-4 left-6 flex items-center gap-2.5">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 backdrop-blur-sm">
+                        LIVE MVP
                       </span>
-                    ))}
+                    </div>
+                  </div>
+
+                  <div className="p-6 sm:p-8">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <h3 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-white">
+                        {app.wordmark}
+                      </h3>
+                      <span className="font-mono text-xs text-slate-500">{app.path}</span>
+                    </div>
+
+                    <p className="mt-3 text-sm sm:text-[15px] text-slate-300/90 leading-relaxed">
+                      {app.description}
+                    </p>
+
+                    <div className="mt-6 flex flex-wrap gap-2" aria-label="Technology stack">
+                      {STREAMING_STACK.map((tech) => (
+                        <span
+                          key={tech}
+                          className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 bg-[#0b0d12]/90 border border-[#1e293b]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="px-6 py-5 sm:px-8 border-t border-[#1e293b]/80 flex items-center justify-between gap-4 bg-[#10141d]/70">
-                <a
-                  href="/netdub/"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#e50914] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded"
-                >
-                  <span>Launch App</span>
-                  <ArrowRight
-                    className="w-4 h-4 text-[#e50914] transition-transform duration-150 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
-                <span className="text-xs text-slate-500">Live on ptrnlabs.com</span>
-              </div>
-            </motion.article>
+                <div className="px-6 py-5 sm:px-8 border-t border-[#1e293b]/80 flex items-center justify-between gap-4 bg-[#10141d]/70">
+                  <a
+                    href={app.path}
+                    aria-label={`Launch App: ${app.name}`}
+                    className={`inline-flex items-center gap-2 text-sm font-semibold text-white ${app.hover} transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded`}
+                  >
+                    <span>Launch App</span>
+                    <ArrowRight
+                      className={`w-4 h-4 ${app.accent} transition-transform duration-150 group-hover:translate-x-0.5`}
+                      aria-hidden="true"
+                    />
+                  </a>
+                  <span className="text-xs text-slate-500">Live on ptrnlabs.com</span>
+                </div>
+              </motion.article>
+            ))}
 
-            {/* Card 2 — Experiment #02 (In Progress) */}
+            {/* Card 3 — Experiment #03 (In Progress) */}
             <motion.article
-              {...revealProps(0.16)}
-              className="lg:col-span-5 flex flex-col justify-between rounded-2xl bg-[#131720]/45 border border-dashed border-[#1e293b] hover:border-slate-600/80 backdrop-blur-sm transition-colors duration-200 overflow-hidden"
+              {...revealProps(0.22)}
+              className="lg:col-span-12 flex flex-col justify-between rounded-2xl bg-[#131720]/45 border border-dashed border-[#1e293b] hover:border-slate-600/80 backdrop-blur-sm transition-colors duration-200 overflow-hidden"
             >
               <div>
                 <div className="relative">
@@ -342,7 +402,7 @@ export default function App() {
                     <h3 className="text-2xl font-bold tracking-tight text-slate-100">
                       Audience / Signal Lab
                     </h3>
-                    <span className="font-mono text-xs tabular-nums text-slate-500">#02</span>
+                    <span className="font-mono text-xs tabular-nums text-slate-500">#03</span>
                   </div>
 
                   <p className="mt-3 text-sm sm:text-[15px] text-slate-400 leading-relaxed">
