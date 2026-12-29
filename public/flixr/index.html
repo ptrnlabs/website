@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlixR · Find your next Netflix series</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#68f2cb;--pink:#ff718d;--dim:#abb6cb;--line:#ffffff20}
+body{margin:0;background:radial-gradient(ellipse at 50% 36%,#192940,transparent 65%),#080c15;color:#fafbff;font:15px/1.5 Inter,system-ui,sans-serif;min-height:100svh}
+button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button{background:#151c2a;border:1px solid var(--line);border-radius:99px;padding:9px 16px;font-weight:600}
+button:hover:enabled,a:hover{filter:brightness(1.25);border-color:currentColor}
+button:disabled{opacity:.35;cursor:default}
+header,nav,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{max-width:960px;margin:auto;padding:18px 5%;border-bottom:1px solid var(--line)}
+.logo{font-size:28px;font-weight:900;letter-spacing:-1.6px}
+.logo:before{content:"";display:inline-block;border:10px solid transparent;border-left:16px solid var(--mint);border-right:0;margin-right:7px;transform:skew(-10deg)}
+b,.logo span,a{color:var(--mint)}
+main{max-width:490px;margin:auto;padding:18px 16px 28px}
+nav,footer,small{color:var(--dim);font-size:13px}
+nav{margin-bottom:12px}
+nav button{background:none;border:0;padding:6px}
+article{position:relative;isolation:isolate;background:linear-gradient(135deg,#284962,#392447 55%,#101621);border:1px solid #ffffff30;border-radius:26px;overflow:hidden;min-height:clamp(360px,55svh,540px);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 40px #0005;touch-action:none;user-select:none;cursor:grab}
+article:active{cursor:grabbing}
+img,article:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+article:before{content:"";background:linear-gradient(#05091470,transparent 25%,#080d18dc 65%,#080d18 98%);z-index:-1}
+.row{padding:19px;align-items:flex-start}
+.row span{background:#070d19db;padding:6px 11px;border-radius:12px;font-size:12px;font-weight:700}
+#lang{color:var(--mint)}
+section{padding:clamp(18px,5vw,26px);padding-top:100px}
+h1{font-size:clamp(30px,6vw,42px);letter-spacing:-1.2px;line-height:1.06;margin:9px 0 12px;text-wrap:balance}
+p{margin:8px 0;color:#d6dcea}
+#summary{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#stamp{position:absolute;top:22%;align-self:center;background:#080c15ed;color:var(--mint);padding:8px 18px;border:2px solid;border-radius:12px;font-weight:850;font-size:22px;transform:rotate(-6deg)}
+#stamp:empty,[hidden]{display:none!important}
+.actions{justify-content:space-evenly;margin:19px 0 12px}
+.actions button{padding:0;border:none;background:none;min-width:76px;font-size:13px}
+.actions span{display:grid;place-items:center;margin:0 auto 5px;width:60px;height:60px;border:1px solid currentColor;border-radius:50%;background:#131b2a;font:32px/1 system-ui}
+[data-vote=pass]{color:var(--pink)}
+[data-vote=unseen]{color:#9bbdff}
+[data-vote=like]{color:var(--mint)}
+footer,#finish{text-align:center}
+#finish{padding:50px 12px}
+#finish button{margin-top:16px}
+dialog{width:min(94%,480px);background:#111927;border:1px solid var(--line);border-radius:22px;padding:22px;max-height:86svh}
+dialog::backdrop{background:#030811dd}
+h2{margin:0}
+.item{padding:16px 0;border-top:1px solid var(--line)}
+.item a{display:block;font-size:14px;margin-top:6px}
+@media(max-height:720px){header{padding-block:8px}main{padding-top:6px}section{padding-top:60px}#summary{-webkit-line-clamp:3}.actions{margin:10px 0}.actions span{width:48px;height:48px}}
+</style>
+</head>
+<body>
+<header><div class="logo">Flix<span>R</span></div><button id="library">My picks <b id="count">0</b></button></header>
+<main>
+<nav><span id="source">Loading Netflix series…</span><button id="undo" disabled>↶ Undo</button></nav>
+<div id="deck" hidden>
+<article id="card" aria-live="polite">
+<img id="art" alt="" draggable="false">
+<div class="row"><span id="lang"></span><span id="progress"></span></div>
+<div id="stamp"></div>
+<section><small id="meta"></small><h1 id="title"></h1><p id="summary"></p></section>
+</article>
+<div class="actions">
+<button data-vote="pass"><span aria-hidden="true">×</span>Pass</button>
+<button data-vote="unseen"><span aria-hidden="true">↑</span>Haven’t seen</button>
+<button data-vote="like"><span aria-hidden="true">♥</span>Like</button>
+</div>
+</div>
+<div id="finish" hidden><h1>That’s the deck.</h1><p id="result"></p><button id="view">See my picks</button> <button id="restart">Review again</button></div>
+<footer><div id="hint">Swipe left, up or right · Or use the arrow keys</div><div id="status" role="status"></div></footer>
+</main>
+<dialog id="list"><nav><h2>My picks</h2><button id="close">Close</button></nav><div id="items"></div></dialog>
+<script>
+const samples = [
+  {
+    "title": "Stranger Things",
+    "year": "2016",
+    "originalLanguage": "EN",
+    "genres": [
+      "Sci-Fi",
+      "Horror"
+    ],
+    "overview": "When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl.",
+    "backdrop": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "Squid Game",
+    "year": "2021",
+    "originalLanguage": "KO",
+    "genres": [
+      "Thriller",
+      "Drama"
+    ],
+    "overview": "Hundreds of cash-strapped players accept a strange invitation to compete in children’s games. Inside, a tempting prize awaits with deadly high stakes.",
+    "backdrop": "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "Dark",
+    "year": "2017",
+    "originalLanguage": "DE",
+    "genres": [
+      "Sci-Fi",
+      "Mystery"
+    ],
+    "overview": "A missing child sets four families on a frantic hunt for answers as they unearth a mind-bending mystery that spans three generations.",
+    "backdrop": "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "Lupin",
+    "year": "2021",
+    "originalLanguage": "FR",
+    "genres": [
+      "Crime",
+      "Heist"
+    ],
+    "overview": "Inspired by the adventures of Arsène Lupin, gentleman thief Assane Diop sets out to avenge his father for an injustice inflicted by a wealthy family.",
+    "backdrop": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "Money Heist (La Casa de Papel)",
+    "year": "2017",
+    "originalLanguage": "ES",
+    "genres": [
+      "Crime",
+      "Action"
+    ],
+    "overview": "Eight thieves take hostages and lock themselves in the Royal Mint of Spain as a criminal mastermind manipulates the police to carry out his plan.",
+    "backdrop": "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "The Crown",
+    "year": "2016",
+    "originalLanguage": "EN",
+    "genres": [
+      "Biography",
+      "Drama"
+    ],
+    "overview": "Follows the political rivalries and romance of Queen Elizabeth II’s reign and the events that shaped the second half of the twentieth century.",
+    "backdrop": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "Ozark",
+    "year": "2017",
+    "originalLanguage": "EN",
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "overview": "A financial advisor drags his family from Chicago to the Missouri Ozarks, where he must launder money to appease a drug boss.",
+    "backdrop": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "Beef",
+    "year": "2023",
+    "originalLanguage": "EN",
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "overview": "A road rage incident between two strangers—a failing contractor and an unfulfilled entrepreneur—sparks a feud that brings out their darkest impulses.",
+    "backdrop": "https://images.unsplash.com/photo-1494522855154-9297ac14b55f?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "Wednesday",
+    "year": "2022",
+    "originalLanguage": "EN",
+    "genres": [
+      "Fantasy",
+      "Comedy"
+    ],
+    "overview": "Smart, sarcastic and a little dead inside, Wednesday Addams investigates a murder spree while making new friends—and foes—at Nevermore Academy.",
+    "backdrop": "https://images.unsplash.com/photo-1518709594023-6eab9bab7b23?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "Alice in Borderland",
+    "year": "2020",
+    "originalLanguage": "JA",
+    "genres": [
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "overview": "An aimless gamer and his two friends find themselves in a parallel Tokyo, where they’re forced to compete in a series of sadistic games to survive.",
+    "backdrop": "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "Narcos",
+    "year": "2015",
+    "originalLanguage": "ES",
+    "genres": [
+      "Crime",
+      "Biography"
+    ],
+    "overview": "The true story of Colombia’s infamously violent and powerful drug cartels fuels this gritty gangster drama series.",
+    "backdrop": "https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "Baby Reindeer",
+    "year": "2024",
+    "originalLanguage": "EN",
+    "genres": [
+      "Drama",
+      "Thriller"
+    ],
+    "overview": "When a struggling comedian shows one act of kindness to a vulnerable woman, it sparks a suffocating obsession that threatens to wreck both their lives.",
+    "backdrop": "https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    "title": "Bodies",
+    "year": "2023",
+    "originalLanguage": "EN",
+    "genres": [
+      "Crime",
+      "Sci-Fi"
+    ],
+    "overview": "Four detectives. Four timelines. One body. To save Britain’s future, they’ll need to solve the murder that altered the course of history first.",
+    "backdrop": "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80"
+  }
+]
+
+const $ = id => document.getElementById(id)
+const card = $('card')
+const labels = {pass:'Pass', unseen:'Haven’t seen', like:'Like'}
+const languages = new Intl.DisplayNames(['en'], {type:'language', fallback:'none'})
+function language(code) {
+  return /^[a-z]{2,3}$/i.test(code || '') && languages.of(code.toLowerCase()) || 'Unknown'
+}
+function netflix(show) {
+  try {
+    const url = new URL(show.link)
+    if (url.protocol === 'https:' && /(^|\.)netflix\.com$/.test(url.hostname)) return url.href
+  } catch { /* No direct link in sample data */ }
+  return 'https://www.netflix.com/search?q=' + encodeURIComponent(show.title)
+}
+let shows = [], historyLog = [], key, drag
+function save() {
+  try { localStorage.setItem(key, JSON.stringify(historyLog)) }
+  catch { $('status').textContent = 'Storage unavailable. Picks last for this session.' }
+}
+function start(data, demo) {
+  shows = data
+  key = 'flixr:v1:' + (demo ? 'demo' : 'live')
+  $('source').textContent = demo ? 'Sample series · Live feed unavailable' : 'Netflix US · Series'
+  try {
+    const saved = JSON.parse(localStorage.getItem(key))
+    if (Array.isArray(saved)) historyLog = saved.filter(x => x?.show?.title && Object.hasOwn(labels,x.vote))
+  } catch { $('status').textContent = 'Couldn’t restore saved picks.' }
+  render()
+}
+const id = show => String(show.id ?? show.title)
+function current() {
+  const seen = new Set(historyLog.map(x => id(x.show)))
+  return shows.find(s => !seen.has(id(s)))
+}
+function render() {
+  drag = null
+  card.style.transform = ''
+  $('stamp').textContent = ''
+  const show = current()
+  $('undo').disabled = !historyLog.length
+  $('count').textContent = historyLog.filter(x => x.vote !== 'pass').length
+  $('deck').hidden = $('hint').hidden = !show
+  $('finish').hidden = !!show
+  if (!show) {
+    $('result').textContent = historyLog.some(x => x.vote === 'unseen')
+      ? 'Your unseen shows are ranked by genres you liked.' : 'Review your likes or try the deck again.'
+    return
+  }
+  $('progress').textContent = (shows.indexOf(show)+1) + ' / ' + shows.length
+  $('title').textContent = show.title
+  $('lang').textContent = 'Original · ' + language(show.originalLanguage)
+  $('meta').textContent = [show.year, ...(show.genres || []).slice(0,3), show.rating && '★ ' + show.rating].filter(Boolean).join('  ·  ')
+  $('summary').textContent = show.overview || ''
+  const art = $('art')
+  art.hidden = !show.backdrop
+  art.onerror = () => { art.hidden = true }
+  if (show.backdrop) art.src = show.backdrop
+}
+function vote(choice) {
+  const show = current()
+  if (!show || !choice || $('list').open) return
+  historyLog.push({show,vote:choice})
+  save()
+  render()
+}
+document.querySelectorAll('[data-vote]').forEach(button => {
+  button.onclick = () => vote(button.dataset.vote)
+})
+$('undo').onclick = () => { historyLog.pop(); save(); render() }
+$('restart').onclick = () => {
+  if (confirm('Clear all picks and passes in this deck and start again?')) {
+    historyLog = []
+    save()
+    render()
+  }
+}
+function picks() {
+  const items = $('items')
+  items.replaceChildren()
+  const likes = historyLog.filter(x => x.vote === 'like')
+  const genres = new Set(likes.flatMap(x => x.show.genres || []))
+  const matches = x => (x.show.genres || []).filter(g => genres.has(g))
+  const unseen = historyLog.filter(x => x.vote === 'unseen')
+    .sort((a,b) => matches(b).length - matches(a).length)
+  if (!likes.length && !unseen.length) items.textContent = 'Swipe up to find shows to try, or right to save a favorite.'
+  for (const [name,group] of [['Haven’t seen',unseen],['Liked',likes]]) {
+    if (!group.length) continue
+    const heading = document.createElement('h3')
+    heading.textContent = name
+    items.append(heading)
+    for (const entry of group) {
+      const {show} = entry
+      const row = document.createElement('div')
+      row.className = 'item'
+      const link = document.createElement('a')
+      link.href = netflix(show)
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+      link.textContent = 'Open in Netflix ↗'
+      const reason = entry.vote === 'unseen' && matches(entry).length ? ' · Matches ' + matches(entry).join(', ') : ''
+      row.textContent = show.title + ' · ' + language(show.originalLanguage) + reason
+      row.append(link)
+      items.append(row)
+    }
+  }
+  $('list').showModal()
+}
+$('library').onclick = $('view').onclick = picks
+$('close').onclick = () => $('list').close()
+document.addEventListener('keydown', e => {
+  const choice = {ArrowLeft:'pass',ArrowUp:'unseen',ArrowRight:'like'}[e.key]
+  if (choice && !e.repeat && !e.altKey && !e.metaKey && !e.ctrlKey && !$('list').open && current()) {
+    e.preventDefault()
+    vote(choice)
+  }
+})
+function direction(x,y) {
+  if (Math.abs(x) > Math.abs(y)) return Math.abs(x) >= 60 ? (x > 0 ? 'like' : 'pass') : null
+  return y <= -60 ? 'unseen' : null
+}
+card.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return
+  card.setPointerCapture(e.pointerId)
+  drag = e
+}
+card.onpointermove = e => {
+  if (drag?.pointerId !== e.pointerId) return
+  const x = e.clientX - drag.clientX, y = e.clientY - drag.clientY
+  const choice = direction(x,y)
+  card.style.transform = 'translate('+x+'px,'+y+'px) rotate('+x/18+'deg)'
+  $('stamp').textContent = labels[choice] || ''
+  $('stamp').style.color = {pass:'#ff718d',unseen:'#9bbdff',like:'#68f2cb'}[choice] || ''
+}
+card.onpointerup = e => {
+  if (drag?.pointerId !== e.pointerId) return
+  const choice = direction(e.clientX - drag.clientX,e.clientY - drag.clientY)
+  if (choice) vote(choice)
+  else render()
+}
+card.onlostpointercapture = e => { if (drag?.pointerId === e.pointerId) render() }
+async function loadSeries() {
+  try {
+    const response = await fetch('/api/shows?v=3&type=series',{signal:AbortSignal.timeout(9000)})
+    if (!response.ok) throw Error('Catalog unavailable')
+    const data = await response.json()
+    const series = (Array.isArray(data) ? data : data.shows).filter(s => s?.title && s.type === 'Series')
+    if (!series.length) throw Error('Empty catalog')
+    start([...new Map(series.map(s => [id(s),s])).values()],false)
+  } catch { start(samples,true) }
+}
+loadSeries()
+</script>
+</body>
+</html>
