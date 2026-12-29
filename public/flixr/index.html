@@ -86,14 +86,14 @@ dialog h2{font-size:32px;letter-spacing:-1px}
 <button data-vote="like"><span aria-hidden="true">♥</span>Like</button>
 </div>
 </div>
-<div id="finish" hidden><h1>Round complete</h1><p id="result"></p><button id="view">See my picks</button> <button id="restart">Next round</button></div>
+<div id="finish" hidden><h1>Your Next Binge</h1><p id="result"></p><button id="view">See my 10 picks</button> <button id="restart">Next round</button></div>
 <footer><div id="hint">Swipe left, up or right · Or use the arrow keys</div><div id="status" role="status"></div></footer>
 </main>
 <dialog id="list" aria-labelledby="galleryTitle">
 <nav><b>FLIXR / COLLECTION</b><button id="close">Close</button></nav>
 <h2 id="galleryTitle">My picks</h2>
 <div id="filters" role="group" aria-label="Filter picks">
-<button data-filter="all">All</button><button data-filter="like">Liked</button><button data-filter="unseen">Haven’t seen</button>
+<button data-filter="suggestion" id="suggestion" hidden>Top 10</button><button data-filter="all">My picks</button><button data-filter="like">Liked</button><button data-filter="unseen">Haven’t seen</button>
 </div>
 <p id="empty" hidden></p>
 <div id="gallery">
@@ -289,7 +289,7 @@ function picksById() {
   return [...latest.values()]
 }
 function save() {
-  try { localStorage.setItem(key, JSON.stringify({previous,shows,historyLog})) }
+  try { localStorage.setItem(key, JSON.stringify({previous,shows,historyLog,suggestions})) }
   catch { $('status').textContent = 'Storage unavailable. Picks last for this session.' }
 }
 // Keep every candidate eligible. Prefer familiar genres and ratings near the liked mean.
@@ -305,6 +305,72 @@ function draw(pool, likes, random = Math.random) {
   let roll = random()*weights.reduce((a,b) => a+b,0)
   return pool[weights.findIndex(w => (roll -= w) < 0)] || pool.at(-1)
 }
+// Supplemental titles use illustrative photos and Netflix search when the live feed is small.
+const reserve = [
+  ['The Night Agent','EN','Thriller|Action','1473448912268-2022ce9509d8'],
+  ['The Diplomat','EN','Drama|Thriller','1513635269975-59663e0ac1ad'],
+  ['Black Mirror','EN','Sci-Fi|Drama','1519608487953-e999c86e7455'],
+  ['The Witcher','EN','Fantasy|Action','1470770841072-f978cf4d019e'],
+  ['The Queen’s Gambit','EN','Drama','1529699211952-734e80c4d42b'],
+  ['Mindhunter','EN','Crime|Thriller','1519501025264-65ba15a82390'],
+  ['The Fall of the House of Usher','EN','Horror|Mystery','1509248961158-e54f6934749c'],
+  ['Blue Eye Samurai','EN','Action|Drama','1493976040374-85c8e12f0c0e'],
+  ['Berlin','ES','Crime|Heist','1471623432079-b009d30b6729'],
+  ['The Glory','KO','Drama|Thriller','1538485399081-7c8edafc85a4'],
+  ['Kingdom','KO','Horror|Action','1470071459604-3b5ec3a7fe05'],
+  ['Sweet Tooth','EN','Fantasy|Drama','1441974231531-c6227db76b6e'],
+  ['Nobody Wants This','EN','Comedy|Romance','1534190760961-74e8c1c5c3da'],
+  ['The Gentlemen','EN','Crime|Comedy','1464822759023-fed622ff2c3b'],
+  ['3 Body Problem','EN','Sci-Fi|Mystery','1462331940025-496dfbfc7564'],
+  ['One Piece','EN','Fantasy|Action','1500530855697-b586d89ba3ee'],
+  ['The Lincoln Lawyer','EN','Crime|Drama','1477959858617-67f85cf4f1df'],
+  ['Unorthodox','YI','Drama','1496442226666-8d4d0e62e6e9'],
+  ['Bridgerton','EN','Drama|Romance','1490750967868-88aa4486c946'],
+  ['Lost in Space','EN','Sci-Fi|Adventure','1446776811953-b23d57bd21aa']
+].map(([title,originalLanguage,genres,photo]) => ({
+  title,originalLanguage,genres:genres.split('|'),
+  backdrop:'https://images.unsplash.com/photo-'+photo+'?auto=format&fit=crop&w=720&q=80'
+}))
+
+const titleKey = s => s.title.toLowerCase().replace(/\s*\([^)]*\)/g,'').replace(/[^\p{L}\p{N}]/gu,'')
+const TARGET = 10
+let suggestions = []
+function recommend() {
+  const decisions = picksById()
+  const likes = decisions.filter(x => x.vote==='like').map(x=>x.show)
+  const thisRound = new Set(historyLog.map(x=>titleKey(x.show)))
+  const excluded = new Set(decisions.map(x=>titleKey(x.show)))
+  const results = []
+  for (const source of [catalog, samples, reserve]) {
+    const pool = source.filter(show => {
+      const k = titleKey(show)
+      if (!k || excluded.has(k)) return false
+      excluded.add(k)
+      return true
+    })
+    while (pool.length && results.length < TARGET) {
+      const show = draw(pool, likes)
+      pool.splice(pool.indexOf(show),1)
+      results.push({show, vote:'suggestion', supplemental:source!==catalog})
+    }
+    if (results.length === TARGET) break
+  }
+  // If the catalog has been exhausted over many rounds, revisit older titles last.
+  if (results.length < TARGET) {
+    const used = new Set([...thisRound,...results.map(x=>titleKey(x.show))])
+    for (const vote of ['unseen','like','pass']) {
+      for (const entry of previous) {
+        if (results.length === TARGET) break
+        const k = titleKey(entry.show)
+        if (entry.vote !== vote || used.has(k)) continue
+        used.add(k)
+        results.push({show:entry.show,vote:'suggestion',supplemental:true})
+      }
+    }
+  }
+  return results
+}
+
 function fillRound() {
   const entries = picksById()
   const likes = entries.filter(x => x.vote === 'like').map(x => x.show)
@@ -327,15 +393,23 @@ function start(data, demo) {
     if (saved?.shows?.length && saved.shows.length <= LIMIT && saved.shows.every(s=>s?.title)
         && saved.historyLog.every((x,i)=>valid(x) && id(x.show)===id(saved.shows[i]))
         && saved.previous.every(valid)) {
-      ;({previous,shows,historyLog} = saved)
+      previous = saved.previous
+      shows = saved.shows
+      historyLog = saved.historyLog
+      if (saved.suggestions?.length===TARGET && saved.suggestions.every(x=>x?.show?.title)) suggestions = saved.suggestions
     } else {
       const legacy = JSON.parse(localStorage.getItem(key.replace(':v2:',':v1:')))
       if (Array.isArray(legacy)) previous = legacy.filter(valid)
     }
   } catch { $('status').textContent = 'Couldn’t restore saved picks.' }
-  if (!shows.length) fillRound()
+  if (shows.length < LIMIT) {
+    suggestions = []
+    fillRound()
+  }
+  if (!current() && !suggestions.length) suggestions = recommend()
   save()
   render()
+  if (!current()) showGallery()
 }
 function current() { return shows[historyLog.length] }
 function render() {
@@ -347,8 +421,10 @@ function render() {
   $('count').textContent = picksById().filter(x => x.vote !== 'pass').length
   $('deck').hidden = $('hint').hidden = !show
   $('finish').hidden = !!show
+  $('suggestion').hidden = !!show
   if (!show) {
-    $('result').textContent = 'You reviewed ' + shows.length + ' shows. Your picks are saved on this device.'
+    $('result').textContent = suggestions.length + ' shows to explore. Your picks are saved on this device.'
+    $('view').textContent = 'See my ' + suggestions.length + ' picks'
     return
   }
   $('progress').textContent = (shows.indexOf(show)+1) + ' / ' + shows.length
@@ -369,14 +445,17 @@ function vote(choice) {
     shows.length = historyLog.length
     fillRound()
   }
+  if (!current()) suggestions = recommend()
   save()
   render()
+  if (!current()) showGallery()
 }
 document.querySelectorAll('[data-vote]').forEach(button => {
   button.onclick = () => vote(button.dataset.vote)
 })
-$('undo').onclick = () => { historyLog.pop(); save(); render() }
+$('undo').onclick = () => { historyLog.pop(); suggestions = []; save(); render() }
 $('restart').onclick = () => {
+  suggestions = []
   previous = picksById()
   historyLog = []
   shows = []
@@ -409,10 +488,12 @@ function focusCover(index) {
   $('position').textContent = (selected+1)+' / '+collection.length
   $('info').textContent = [show.title, language(show.originalLanguage), show.rating && '★ '+show.rating,...(show.genres||[]).slice(0,2)].filter(Boolean).join(' · ')
   $('open').href = netflix(show)
+  $('open').textContent = entry.supplemental ? 'Check availability on Netflix ↗' : show.link ? 'Open in Netflix ↗' : 'Search Netflix ↗'
 }
 function filterPicks(filter) {
   document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.filter === filter)))
-  collection = picksById().reverse().filter(x => x.vote !== 'pass' && (filter==='all' || x.vote===filter))
+  $('galleryTitle').textContent = filter==='suggestion' ? 'Your Next Binge' : 'My picks'
+  collection = filter==='suggestion' ? suggestions : picksById().reverse().filter(x => x.vote !== 'pass' && (filter==='all' || x.vote===filter))
   $('empty').hidden = !!collection.length
   $('empty').textContent = filter==='like' ? 'Swipe right to add a favorite.' : filter==='unseen' ? 'Swipe up to save a show you haven’t seen.' : 'Swipe right or up to add your first pick.'
   $('gallery').hidden = !collection.length
@@ -432,7 +513,8 @@ function filterPicks(filter) {
     }
     const caption = document.createElement('span')
     const tag = document.createElement('small')
-    tag.textContent = vote==='like' ? '♥ Liked' : '↑ Haven’t seen'
+    button.style.backgroundImage = 'linear-gradient(140deg,hsl('+((i*47+190)%360)+' 46% 42%),#0a1020)'
+    tag.textContent = vote==='suggestion' ? 'PICK '+String(i+1).padStart(2,'0') : vote==='like' ? '♥ Liked' : '↑ Haven’t seen'
     caption.append(tag,show.title)
     button.append(caption)
     stage.append(button)
@@ -440,8 +522,9 @@ function filterPicks(filter) {
   focusCover(0)
 }
 document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => filterPicks(b.dataset.filter))
-$('library').onclick = $('view').onclick = () => {
-  filterPicks('all')
+$('library').onclick = $('view').onclick = showGallery
+function showGallery() {
+  filterPicks(current() ? 'all' : 'suggestion')
   $('list').showModal()
 }
 $('close').onclick = () => $('list').close()
@@ -504,7 +587,7 @@ async function loadSeries() {
     if (!response.ok) throw Error('Catalog unavailable')
     const data = await response.json()
     const series = (Array.isArray(data) ? data : data.shows).filter(s => s?.title && s.type === 'Series')
-    if (!series.length) throw Error('Empty catalog')
+    if (new Set(series.map(id)).size < LIMIT) throw Error('Incomplete catalog')
     start([...new Map(series.map(s => [id(s),s])).values()],false)
   } catch { start(samples,true) }
 }
