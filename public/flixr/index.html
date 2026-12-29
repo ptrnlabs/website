@@ -21,17 +21,15 @@ main{max-width:490px;margin:auto;padding:18px 16px 28px}
 nav,footer,small{color:var(--dim);font-size:13px}
 nav{margin-bottom:12px}
 nav button{background:none;border:0;padding:6px}
-article{position:relative;isolation:isolate;background:linear-gradient(135deg,#284962,#392447 55%,#101621);border:1px solid #ffffff30;border-radius:26px;overflow:hidden;min-height:clamp(360px,55svh,540px);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 40px #0005;touch-action:none;user-select:none;cursor:grab}
+article{position:relative;isolation:isolate;background:linear-gradient(135deg,#284962,#392447 55%,#101621);border:1px solid #ffffff30;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 40px #0005;touch-action:none;user-select:none;cursor:grab}
 article:active{cursor:grabbing}
-img,article:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-article:before{content:"";background:linear-gradient(#05091470,transparent 25%,#080d18dc 65%,#080d18 98%);z-index:-1}
+img,.hero:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:before{content:"";background:linear-gradient(#05091470,transparent 25%,#080d18dc 65%,#080d18 98%);z-index:-1}
 .row{padding:19px;align-items:flex-start}
 .row span{background:#070d19db;padding:6px 11px;border-radius:12px;font-size:12px;font-weight:700}
 #lang{color:var(--mint)}
-section{padding:clamp(18px,5vw,26px);padding-top:100px}
 h1{font-size:clamp(30px,6vw,42px);letter-spacing:-1.2px;line-height:1.06;margin:9px 0 12px;text-wrap:balance}
 p{margin:8px 0;color:#d6dcea}
-#summary{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 #stamp{position:absolute;top:22%;align-self:center;background:#080c15ed;color:var(--mint);padding:8px 18px;border:2px solid;border-radius:12px;font-weight:850;font-size:22px;transform:rotate(-6deg)}
 #stamp:empty,[hidden]{display:none!important}
 .actions{justify-content:space-evenly;margin:19px 0 12px}
@@ -46,7 +44,7 @@ footer,#finish{text-align:center}
 dialog{width:min(94%,480px);background:#111927;border:1px solid var(--line);border-radius:22px;padding:22px;max-height:86svh}
 dialog::backdrop{background:#030811dd}
 h2{margin:0}
-@media(max-height:720px){header{padding-block:8px}main{padding-top:6px}section{padding-top:60px}#summary{-webkit-line-clamp:3}.actions{margin:10px 0}.actions span{width:48px;height:48px}}
+@media(max-height:720px){header{padding-block:8px}main{padding-top:6px}.actions{margin:10px 0}.actions span{width:48px;height:48px}}
 dialog{width:min(96vw,850px);max-width:none;padding:0 0 28px;overflow-x:hidden;background:radial-gradient(ellipse at 50% 46%,#27374e,#101724 70%);text-align:center}
 dialog nav{padding:18px 22px 0;margin:0}
 dialog nav b{letter-spacing:.16em;font-size:11px}
@@ -59,11 +57,42 @@ dialog h2{font-size:32px;letter-spacing:-1px}
 .cover{position:absolute;top:1%;left:50%;width:calc(var(--height)*.79);height:98%;padding:0;border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#36506a,#492849);box-shadow:0 14px 32px #02061080;isolation:isolate;text-align:left;transition:transform .38s ease,opacity .3s;transform:translateX(-50%) translateX(var(--shift)) translateZ(var(--depth)) rotateY(var(--angle))}
 .cover img{z-index:-1;pointer-events:none}
 .cover span{position:absolute;bottom:0;width:100%;padding:50px 16px 18px;background:linear-gradient(transparent,#050810f5);font-size:clamp(17px,4vw,25px);font-weight:800;letter-spacing:-.6px;line-height:1.12}
+.cover small:last-child{margin:7px 0 0;color:#e2ecfa}
 .cover small{display:block;font-size:12px;letter-spacing:0;margin-bottom:7px;color:var(--mint)}
 #controls{margin:22px 0 12px}
 #controls button{width:42px;height:42px;padding:0;font-size:21px}
 #position{min-width:62px;font-variant-numeric:tabular-nums}
-#info{margin:0 15px 12px;font-size:14px}
+article{background:#111b2b}
+.hero{position:relative;isolation:isolate;aspect-ratio:16/9;background:linear-gradient(130deg,#235155,#432946);display:flex;flex-direction:column;justify-content:space-between}
+.hero:before{background:linear-gradient(#070d1966,transparent 30%,#101927 100%)}
+.row{align-items:center;padding:12px;gap:7px}
+#badge{color:var(--mint);margin-right:auto;text-transform:uppercase;letter-spacing:.07em;font-size:10px}
+.headline{padding:12px 18px 6px}
+.headline h1{font-size:clamp(23px,6vw,32px);margin:4px 0}
+#deckMeta,#pickMeta{font-size:13px;color:#ffe09a}
+.mark{padding:0;display:grid;place-items:center;width:36px;height:36px;background:#060d19c9}
+.mark[aria-pressed=true] svg{color:#ffda7c;fill:currentColor}
+.facts{padding:12px 18px 6px;text-align:left}
+.line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.native{padding:9px 12px;background:#0a1120;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.native small{text-transform:uppercase;font-size:11px;letter-spacing:.1em}
+.facts p{font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:12px 0}
+.genres{border-top:1px solid var(--line)}
+.genres button{border:none;background:none;padding:10px 0;font-size:13px;white-space:nowrap;color:var(--mint)}
+#gallery .facts{max-width:480px;margin:auto;padding-top:0}
+#gallery .native{margin-top:6px}
+#gallery .facts p{-webkit-line-clamp:2}
+#details{max-width:500px;text-align:left;padding:20px}
+#details nav{padding:0 0 12px}
+#details h2{line-height:1.15}
+#detailLang{color:var(--mint)}
+#credits,#detailMeta{font-size:13px;color:var(--dim)}
+#watch{display:inline-block;margin-top:12px}
+#controls{margin:12px 0 6px}
+#stage{--height:min(33svh,70vw,310px)}
+#filters{margin:10px 0 15px;gap:5px}
+#filters button{padding:6px 10px;font-size:12px}
+@media(max-width:500px){#list nav{padding-top:10px}dialog h2{font-size:25px}#filters button{padding:5px 8px}}
 #open{display:inline-block;font-weight:700;text-decoration:none}
 #empty{padding:50px 25px}
 @media(prefers-reduced-motion:reduce){.cover{transition:none}}
@@ -75,10 +104,18 @@ dialog h2{font-size:32px;letter-spacing:-1px}
 <nav><span id="source">Loading Netflix series…</span><button id="undo" disabled>↶ Undo</button></nav>
 <div id="deck" hidden>
 <article id="card" aria-live="polite">
-<img id="art" alt="" draggable="false">
-<div class="row"><span id="lang"></span><span id="progress"></span></div>
+<div class="hero">
+  <img id="art" alt="" draggable="false">
+  <div class="row"><span id="badge"></span><span id="progress"></span><button class="mark" id="deckSave" aria-label="Save to watchlist"><svg width="18" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button></div>
+  <div class="headline"><strong id="deckMeta"></strong><h1 id="title"></h1></div>
+</div>
 <div id="stamp"></div>
-<section><small id="meta"></small><h1 id="title"></h1><p id="summary"></p></section>
+<div class="facts" aria-live="polite">
+  
+  <div class="line native"><small>Original</small><strong id="deckLang"></strong></div>
+  <p id="deckSummary"></p>
+  <div class="line genres"><small id="deckGenres"></small><button id="deckDetails">Details →</button></div>
+</div>
 </article>
 <div class="actions">
 <button data-vote="pass"><span aria-hidden="true">×</span>Pass</button>
@@ -93,15 +130,27 @@ dialog h2{font-size:32px;letter-spacing:-1px}
 <nav><b>FLIXR / COLLECTION</b><button id="close">Close</button></nav>
 <h2 id="galleryTitle">My picks</h2>
 <div id="filters" role="group" aria-label="Filter picks">
-<button data-filter="suggestion" id="suggestion" hidden>Top 10</button><button data-filter="all">My picks</button><button data-filter="like">Liked</button><button data-filter="unseen">Haven’t seen</button>
+<button data-filter="suggestion" id="suggestion" hidden>Top 10</button><button data-filter="all">My picks</button><button data-filter="like">Liked</button><button data-filter="unseen">Haven’t seen</button><button data-filter="saved">Watchlist</button>
 </div>
 <p id="empty" hidden></p>
 <div id="gallery">
 <div id="stage" aria-label="Show covers"></div>
 <div id="controls"><button id="prev" aria-label="Previous show">←</button><small id="position"></small><button id="next" aria-label="Next show">→</button></div>
-<p id="info" aria-live="polite"></p>
+<div class="facts" aria-live="polite">
+  <div class="line"><strong id="pickMeta"></strong><button class="mark" id="pickSave" aria-label="Save to watchlist"><svg width="18" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button></div>
+  <div class="line native"><small>Original</small><strong id="pickLang"></strong></div>
+  <p id="pickSummary"></p>
+  <div class="line genres"><small id="pickGenres"></small><button id="pickDetails">Details →</button></div>
+</div>
 <a id="open" target="_blank" rel="noopener noreferrer">Open in Netflix ↗</a>
 </div>
+</dialog>
+<dialog id="details" aria-labelledby="detailTitle">
+  <nav><b>SERIES DETAILS</b><button id="back">Close</button></nav>
+  <h2 id="detailTitle"></h2>
+  <p id="detailMeta"></p><strong id="detailLang"></strong>
+  <p id="plot"></p><p id="credits"></p>
+  <a id="watch" target="_blank" rel="noopener noreferrer">Open in Netflix ↗</a>
 </dialog>
 <script>
 const samples = [
@@ -270,6 +319,117 @@ const languages = new Intl.DisplayNames(['en'], {type:'language', fallback:'none
 function language(code) {
   return /^[a-z]{2,3}$/i.test(code || '') && languages.of(code.toLowerCase()) || 'Unknown'
 }
+const flags = {"EN":"🇺🇸","KO":"🇰🇷","ES":"🇪🇸","FR":"🇫🇷","JA":"🇯🇵","DE":"🇩🇪","IT":"🇮🇹","PT":"🇧🇷","HI":"🇮🇳","TE":"🇮🇳","TA":"🇮🇳","ZH":"🇨🇳","SV":"🇸🇪","NO":"🇳🇴","DA":"🇩🇰","FI":"🇫🇮","NL":"🇳🇱","TR":"🇹🇷","PL":"🇵🇱","RU":"🇷🇺","AR":"🇸🇦","CS":"🇨🇿","EL":"🇬🇷","HE":"🇮🇱","HU":"🇭🇺","ID":"🇮🇩","RO":"🇷🇴","TH":"🇹🇭","VI":"🇻🇳","TL":"🇵🇭","UK":"🇺🇦"}
+const sampleCredits = {
+  "Stranger Things": [
+    "The Duffer Brothers",
+    "Millie Bobby Brown, Finn Wolfhard, David Harbour"
+  ],
+  "Squid Game": [
+    "Hwang Dong-hyuk",
+    "Lee Jung-jae, Park Hae-soo, Jung Ho-yeon"
+  ],
+  "Dark": [
+    "Baran bo Odar",
+    "Louis Hofmann, Karoline Eichhorn, Lisa Vicari"
+  ],
+  "Lupin": [
+    "George Kay",
+    "Omar Sy, Ludivine Sagnier, Clotilde Hesme"
+  ],
+  "Money Heist (La Casa de Papel)": [
+    "Álex Pina",
+    "Úrsula Corberó, Álvaro Morte, Itziar Ituño"
+  ],
+  "The Crown": [
+    "Peter Morgan",
+    "Claire Foy, Olivia Colman, Imelda Staunton"
+  ],
+  "Ozark": [
+    "Bill Dubuque",
+    "Jason Bateman, Laura Linney, Julia Garner"
+  ],
+  "Beef": [
+    "Lee Sung Jin",
+    "Steven Yeun, Ali Wong, Joseph Lee"
+  ],
+  "Wednesday": [
+    "Tim Burton",
+    "Jenna Ortega, Emma Myers, Hunter Doohan"
+  ],
+  "Alice in Borderland": [
+    "Shinsuke Sato",
+    "Kento Yamazaki, Tao Tsuchiya, Nijirô Murakami"
+  ],
+  "Narcos": [
+    "Chris Brancato",
+    "Wagner Moura, Pedro Pascal, Boyd Holbrook"
+  ],
+  "The Platform (El Hoyo)": [
+    "Galder Gaztelu-Urrutia",
+    "Iván Massagué, Zorion Eguileor, Antonia San Juan"
+  ],
+  "Baby Reindeer": [
+    "Weronika Tofilska",
+    "Richard Gadd, Jessica Gunning, Nava Mau"
+  ],
+  "All Quiet on the Western Front": [
+    "Edward Berger",
+    "Felix Kammerer, Albrecht Schuch, Aaron Hilmer"
+  ],
+  "Bodies": [
+    "Marco Kreuzpaintner",
+    "Jacob Fortune-Lloyd, Shira Haas, Stephen Graham"
+  ],
+  "RRR": [
+    "S. S. Rajamouli",
+    "N. T. Rama Rao Jr., Ram Charan, Alia Bhatt"
+  ]
+}
+let watchlist = [], activeFilter = ''
+function nativeLabel(show) {
+  const code = String(show.originalLanguage || '').toUpperCase()
+  const name = language(code)
+  return name==='Unknown' ? 'Unknown' : [flags[code] || '🌐',name,'('+code+')'].join(' ')
+}
+function metadata(show) {
+  return [show.type || 'Series',show.year,show.rating && '★ '+show.rating].filter(Boolean).join('  ·  ')
+}
+function showDetails(show) {
+  $('detailTitle').textContent = show.title
+  $('detailMeta').textContent = [metadata(show),...(show.genres||[])].join(' · ')
+  $('detailLang').textContent = 'Original · '+nativeLabel(show)
+  $('plot').textContent = show.overview || show.synopsis || ''
+  const [director,cast] = sampleCredits[show.title] || []
+  const people = show.cast || cast
+  const creator = show.director || director
+  $('credits').textContent = [creator && 'Creator / Director · '+creator,people && 'Cast · '+(Array.isArray(people)?people.join(', '):people)].filter(Boolean).join('   •   ')
+  $('watch').href = netflix(show)
+  $('watch').textContent = show.link ? 'Open in Netflix ↗' : 'Search Netflix ↗'
+  $('details').showModal()
+}
+$('back').onclick = () => $('details').close()
+function displayFacts(prefix,show) {
+  $(prefix+'Meta').textContent = metadata(show)
+  $(prefix+'Lang').textContent = nativeLabel(show)
+  $(prefix+'Genres').textContent = (show.genres || []).join(' · ')
+  $(prefix+'Summary').textContent = show.overview || show.synopsis || ''
+  $(prefix+'Details').onclick = () => showDetails(show)
+  const button = $(prefix+'Save')
+  const saved = watchlist.some(s=>titleKey(s)===titleKey(show))
+  button.setAttribute('aria-pressed',String(saved))
+  button.title = saved ? 'Remove from watchlist' : 'Save to watchlist'
+  button.setAttribute('aria-label',button.title)
+  button.onclick = () => {
+    watchlist = saved ? watchlist.filter(s=>titleKey(s)!==titleKey(show)) : [show,...watchlist]
+    save()
+    if (current()) displayFacts('deck',current())
+    if (prefix==='pick') {
+      if (activeFilter==='saved') filterPicks('saved')
+      else displayFacts('pick',show)
+    }
+  }
+}
 function netflix(show) {
   try {
     const url = new URL(show.link)
@@ -289,7 +449,7 @@ function picksById() {
   return [...latest.values()]
 }
 function save() {
-  try { localStorage.setItem(key, JSON.stringify({previous,shows,historyLog,suggestions})) }
+  try { localStorage.setItem(key, JSON.stringify({previous,shows,historyLog,suggestions,watchlist})) }
   catch { $('status').textContent = 'Storage unavailable. Picks last for this session.' }
 }
 // Keep every candidate eligible. Prefer familiar genres and ratings near the liked mean.
@@ -307,28 +467,28 @@ function draw(pool, likes, random = Math.random) {
 }
 // Supplemental titles use illustrative photos and Netflix search when the live feed is small.
 const reserve = [
-  ['The Night Agent','EN','Thriller|Action','1473448912268-2022ce9509d8'],
-  ['The Diplomat','EN','Drama|Thriller','1513635269975-59663e0ac1ad'],
-  ['Black Mirror','EN','Sci-Fi|Drama','1519608487953-e999c86e7455'],
-  ['The Witcher','EN','Fantasy|Action','1470770841072-f978cf4d019e'],
-  ['The Queen’s Gambit','EN','Drama','1529699211952-734e80c4d42b'],
-  ['Mindhunter','EN','Crime|Thriller','1519501025264-65ba15a82390'],
-  ['The Fall of the House of Usher','EN','Horror|Mystery','1509248961158-e54f6934749c'],
-  ['Blue Eye Samurai','EN','Action|Drama','1493976040374-85c8e12f0c0e'],
-  ['Berlin','ES','Crime|Heist','1471623432079-b009d30b6729'],
-  ['The Glory','KO','Drama|Thriller','1538485399081-7c8edafc85a4'],
-  ['Kingdom','KO','Horror|Action','1470071459604-3b5ec3a7fe05'],
-  ['Sweet Tooth','EN','Fantasy|Drama','1441974231531-c6227db76b6e'],
-  ['Nobody Wants This','EN','Comedy|Romance','1534190760961-74e8c1c5c3da'],
-  ['The Gentlemen','EN','Crime|Comedy','1464822759023-fed622ff2c3b'],
-  ['3 Body Problem','EN','Sci-Fi|Mystery','1462331940025-496dfbfc7564'],
-  ['One Piece','EN','Fantasy|Action','1500530855697-b586d89ba3ee'],
-  ['The Lincoln Lawyer','EN','Crime|Drama','1477959858617-67f85cf4f1df'],
-  ['Unorthodox','YI','Drama','1496442226666-8d4d0e62e6e9'],
-  ['Bridgerton','EN','Drama|Romance','1490750967868-88aa4486c946'],
-  ['Lost in Space','EN','Sci-Fi|Adventure','1446776811953-b23d57bd21aa']
-].map(([title,originalLanguage,genres,photo]) => ({
-  title,originalLanguage,genres:genres.split('|'),
+  ['The Night Agent','EN','Thriller|Action','1473448912268-2022ce9509d8',2023,"An FBI agent answers a rarely used emergency line and finds himself protecting a witness to a conspiracy."],
+  ['The Diplomat','EN','Drama|Thriller','1513635269975-59663e0ac1ad',2023,"An American ambassador takes a high-profile post in London as a crisis at sea tests her marriage and her diplomacy."],
+  ['Black Mirror','EN','Sci-Fi|Drama','1519608487953-e999c86e7455',2011,"Each standalone story explores what happens when technology amplifies a very human impulse."],
+  ['The Witcher','EN','Fantasy|Action','1470770841072-f978cf4d019e',2019,"A monster hunter, a sorceress and a princess find their fates intertwined on a continent at war."],
+  ['The Queen’s Gambit','EN','Drama','1529699211952-734e80c4d42b',2020,"A young chess prodigy pursues a world title while struggling with addiction and isolation."],
+  ['Mindhunter','EN','Crime|Thriller','1519501025264-65ba15a82390',2017,"Two FBI agents interview convicted killers to understand how they think and solve new cases."],
+  ['The Fall of the House of Usher','EN','Horror|Mystery','1509248961158-e54f6934749c',2023,"The heirs to a pharmaceutical fortune begin dying as a family secret comes back to haunt them."],
+  ['Blue Eye Samurai','EN','Action|Drama','1493976040374-85c8e12f0c0e',2023,"A swordswoman travels through Edo-period Japan in disguise, determined to find the men behind her past."],
+  ['Berlin','ES','Crime|Heist','1471623432079-b009d30b6729',2023,"A thief assembles a crew in Paris to steal a fortune in jewels without entering the auction house."],
+  ['The Glory','KO','Drama|Thriller','1538485399081-7c8edafc85a4',2022,"Years after surviving brutal school bullying, a woman puts her carefully planned revenge into motion."],
+  ['Kingdom','KO','Horror|Action','1470071459604-3b5ec3a7fe05',2019,"A crown prince investigates his father’s mysterious illness as a plague spreads through the kingdom."],
+  ['Sweet Tooth','EN','Fantasy|Drama','1441974231531-c6227db76b6e',2020,"A boy with antlers crosses a post-pandemic America in search of his mother."],
+  ['Nobody Wants This','EN','Comedy|Romance','1534190760961-74e8c1c5c3da',2024,"A podcast host and a rabbi fall for each other despite the expectations of their families."],
+  ['The Gentlemen','EN','Crime|Comedy','1464822759023-fed622ff2c3b',2024,"An aristocrat inherits a country estate and discovers a criminal operation beneath it."],
+  ['3 Body Problem','EN','Sci-Fi|Mystery','1462331940025-496dfbfc7564',2024,"A decision made decades ago in China draws a group of scientists into a threat that spans the stars."],
+  ['One Piece','EN','Fantasy|Action','1500530855697-b586d89ba3ee',2023,"An aspiring pirate captain gathers a crew and sails in search of a legendary treasure."],
+  ['The Lincoln Lawyer','EN','Crime|Drama','1477959858617-67f85cf4f1df',2022,"A Los Angeles defense attorney takes on a murder case while rebuilding his practice from his car."],
+  ['Unorthodox','YI','Drama','1496442226666-8d4d0e62e6e9',2020,"A young woman leaves her community in Brooklyn to pursue a different life in Berlin."],
+  ['Bridgerton','EN','Drama|Romance','1490750967868-88aa4486c946',2020,"Love, scandal and anonymous gossip shape the marriage prospects of a family in Regency London."],
+  ['Lost in Space','EN','Sci-Fi|Adventure','1446776811953-b23d57bd21aa',2018,"After a crash on an unfamiliar planet, the Robinson family must work together to survive."]
+].map(([title,originalLanguage,genres,photo,year,overview]) => ({
+  title,originalLanguage,year,overview,genres:genres.split('|'),
   backdrop:'https://images.unsplash.com/photo-'+photo+'?auto=format&fit=crop&w=720&q=80'
 }))
 
@@ -389,6 +549,7 @@ function start(data, demo) {
   $('source').textContent = demo ? 'Sample series · Demo' : 'Netflix US · Series'
   try {
     const saved = JSON.parse(localStorage.getItem(key))
+    if (Array.isArray(saved?.watchlist)) watchlist = saved.watchlist.filter(s=>s?.title)
     const valid = x => x?.show?.title && Object.hasOwn(labels,x.vote)
     if (saved?.shows?.length && saved.shows.length <= LIMIT && saved.shows.every(s=>s?.title)
         && saved.historyLog.every((x,i)=>valid(x) && id(x.show)===id(saved.shows[i]))
@@ -429,9 +590,9 @@ function render() {
   }
   $('progress').textContent = (shows.indexOf(show)+1) + ' / ' + shows.length
   $('title').textContent = show.title
-  $('lang').textContent = 'Original · ' + language(show.originalLanguage)
-  $('meta').textContent = [show.year, ...(show.genres || []).slice(0,3), show.rating && '★ ' + show.rating].filter(Boolean).join('  ·  ')
-  $('summary').textContent = show.overview || ''
+  const name = language(show.originalLanguage)
+  $('badge').textContent = name==='Unknown' ? 'Series' : 'Native '+name
+  displayFacts('deck',show)
   const art = $('art')
   art.hidden = !show.backdrop
   art.onerror = () => { art.hidden = true }
@@ -486,16 +647,17 @@ function focusCover(index) {
     button.setAttribute('aria-current',String(!distance))
   })
   $('position').textContent = (selected+1)+' / '+collection.length
-  $('info').textContent = [show.title, language(show.originalLanguage), show.rating && '★ '+show.rating,...(show.genres||[]).slice(0,2)].filter(Boolean).join(' · ')
+  displayFacts('pick',show)
   $('open').href = netflix(show)
   $('open').textContent = entry.supplemental ? 'Check availability on Netflix ↗' : show.link ? 'Open in Netflix ↗' : 'Search Netflix ↗'
 }
 function filterPicks(filter) {
   document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.filter === filter)))
   $('galleryTitle').textContent = filter==='suggestion' ? 'Your Next Binge' : 'My picks'
-  collection = filter==='suggestion' ? suggestions : picksById().reverse().filter(x => x.vote !== 'pass' && (filter==='all' || x.vote===filter))
+  activeFilter = filter
+  collection = filter==='saved' ? watchlist.map(show=>({show,vote:'saved'})) : filter==='suggestion' ? suggestions : picksById().reverse().filter(x => x.vote !== 'pass' && (filter==='all' || x.vote===filter))
   $('empty').hidden = !!collection.length
-  $('empty').textContent = filter==='like' ? 'Swipe right to add a favorite.' : filter==='unseen' ? 'Swipe up to save a show you haven’t seen.' : 'Swipe right or up to add your first pick.'
+  $('empty').textContent = filter==='saved' ? 'Tap the bookmark on any show to save it here.' : filter==='like' ? 'Swipe right to add a favorite.' : filter==='unseen' ? 'Swipe up to save a show you haven’t seen.' : 'Swipe right or up to add your first pick.'
   $('gallery').hidden = !collection.length
   $('prev').disabled = $('next').disabled = collection.length < 2
   stage.replaceChildren()
@@ -514,8 +676,11 @@ function filterPicks(filter) {
     const caption = document.createElement('span')
     const tag = document.createElement('small')
     button.style.backgroundImage = 'linear-gradient(140deg,hsl('+((i*47+190)%360)+' 46% 42%),#0a1020)'
-    tag.textContent = vote==='suggestion' ? 'PICK '+String(i+1).padStart(2,'0') : vote==='like' ? '♥ Liked' : '↑ Haven’t seen'
+    tag.textContent = vote==='saved' ? 'Watchlist' : vote==='suggestion' ? 'PICK '+String(i+1).padStart(2,'0') : vote==='like' ? '♥ Liked' : '↑ Haven’t seen'
     caption.append(tag,show.title)
+    const native = document.createElement('small')
+    native.textContent = nativeLabel(show)
+    caption.append(native)
     button.append(caption)
     stage.append(button)
   })
@@ -552,7 +717,7 @@ stage.onpointerup = e => {
 }
 document.addEventListener('keydown', e => {
   const choice = {ArrowLeft:'pass',ArrowUp:'unseen',ArrowRight:'like'}[e.key]
-  if (choice && !e.repeat && !e.altKey && !e.metaKey && !e.ctrlKey && !$('list').open && current()) {
+  if (choice && !e.repeat && !e.altKey && !e.metaKey && !e.ctrlKey && !$('list').open && !$('details').open && current()) {
     e.preventDefault()
     vote(choice)
   }
@@ -562,7 +727,7 @@ function direction(x,y) {
   return y <= -60 ? 'unseen' : null
 }
 card.onpointerdown = e => {
-  if (!e.isPrimary || e.button !== 0) return
+  if (e.target.closest('button') || !e.isPrimary || e.button !== 0) return
   card.setPointerCapture(e.pointerId)
   drag = e
 }
