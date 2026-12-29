@@ -89,7 +89,15 @@ article{background:#111b2b}
 #credits,#detailMeta{font-size:13px;color:var(--dim)}
 #watch{display:inline-block;margin-top:12px}
 #controls{margin:12px 0 6px}
-#stage{--height:min(33svh,70vw,310px)}
+.showcase{position:relative;--height:min(33svh,70vw,310px)}
+#stage{--height:inherit}
+#pickSave{position:absolute;z-index:8;top:calc(1% + 9px);left:calc(50% + var(--height)*.395 - 46px);background:#070d19eb}
+.score{position:absolute;top:10px;left:9px;background:#060d19ed;color:#ffdc87;border:1px solid #ffffff36;border-radius:20px;font-size:14px;padding:5px 10px;line-height:20px;font-variant-numeric:tabular-nums}
+.cover.right .score{left:auto;right:9px}
+.cover:not([aria-current=true]) .score{font-size:16px;padding:4px 7px}
+.cover span{left:0}
+.score.missing{color:#c7cfde}
+#pickMeta{display:none}
 #filters{margin:10px 0 15px;gap:5px}
 #filters button{padding:6px 10px;font-size:12px}
 @media(max-width:500px){#list nav{padding-top:10px}dialog h2{font-size:25px}#filters button{padding:5px 8px}}
@@ -134,10 +142,10 @@ article{background:#111b2b}
 </div>
 <p id="empty" hidden></p>
 <div id="gallery">
-<div id="stage" aria-label="Show covers"></div>
+<div class="showcase"><div id="stage" aria-label="Show covers"></div><button class="mark" id="pickSave" aria-label="Save to watchlist"><svg width="18" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button></div>
 <div id="controls"><button id="prev" aria-label="Previous show">←</button><small id="position"></small><button id="next" aria-label="Next show">→</button></div>
 <div class="facts" aria-live="polite">
-  <div class="line"><strong id="pickMeta"></strong><button class="mark" id="pickSave" aria-label="Save to watchlist"><svg width="18" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button></div>
+  <div class="line"><strong id="pickMeta"></strong></div>
   <div class="line native"><small>Original</small><strong id="pickLang"></strong></div>
   <p id="pickSummary"></p>
   <div class="line genres"><small id="pickGenres"></small><button id="pickDetails">Details →</button></div>
@@ -640,7 +648,8 @@ function focusCover(index) {
     button.style.setProperty('--depth',-distance*235+'px')
     button.style.setProperty('--angle',-Math.sign(offset)*14+'deg')
     button.style.zIndex = 5-distance
-    button.style.opacity = distance > 2 ? 0 : 1-distance*.22
+    button.classList.toggle('right',offset>0)
+    button.style.opacity = distance > 2 ? 0 : 1-distance*.1
     button.style.pointerEvents = distance > 2 ? 'none' : 'auto'
     button.tabIndex = distance ? -1 : 0
     button.setAttribute('aria-hidden',String(distance>2))
@@ -673,13 +682,20 @@ function filterPicks(filter) {
       image.src = show.backdrop
       button.append(image)
     }
+    const score = document.createElement('b')
+    const rating = Number(show.rating)
+    const rated = Number.isFinite(rating) && rating > 0 && rating <= 10
+    score.className = rated ? 'score' : 'score missing'
+    score.textContent = rated ? '★ '+rating.toFixed(1) : '★ —'
+    score.title = rated ? 'Rating out of 10' : 'Rating unavailable'
+    button.append(score)
     const caption = document.createElement('span')
     const tag = document.createElement('small')
     button.style.backgroundImage = 'linear-gradient(140deg,hsl('+((i*47+190)%360)+' 46% 42%),#0a1020)'
     tag.textContent = vote==='saved' ? 'Watchlist' : vote==='suggestion' ? 'PICK '+String(i+1).padStart(2,'0') : vote==='like' ? '♥ Liked' : '↑ Haven’t seen'
     caption.append(tag,show.title)
     const native = document.createElement('small')
-    native.textContent = nativeLabel(show)
+    native.textContent = [show.year,nativeLabel(show)].filter(Boolean).join(' · ')
     caption.append(native)
     button.append(caption)
     stage.append(button)
