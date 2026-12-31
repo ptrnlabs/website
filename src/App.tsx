@@ -118,6 +118,35 @@ function FlixRArtwork() {
   );
 }
 
+function FndrArtwork() {
+  return (
+    <div aria-hidden="true" className="h-[148px] overflow-hidden border-b border-[#1e293b]/80 bg-[#0b0d12]/90">
+      <svg viewBox="0 0 360 148" className="h-full w-full" fill="none">
+        <defs>
+          <radialGradient id="fndr-glow">
+            <stop stopColor="#d4fc42" stopOpacity=".18" />
+            <stop offset="1" stopColor="#d4fc42" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="180" cy="76" rx="165" ry="95" fill="url(#fndr-glow)" />
+        <g transform="translate(180 76)" stroke="#d4fc42">
+          <g className="motion-safe:animate-[spin_60s_linear_infinite]">
+            {Array.from({ length: 36 }, (_, i) => (
+              <g key={i} transform={`rotate(${i * 10})`}>
+                <path d="M0 -44L5 -56L7.64 -43.33L0 -44L-5 -56H5" opacity=".6" strokeWidth=".65" />
+                <circle cy="-44" r={i % 6 ? 1 : 2.5} fill="#d4fc42" />
+                <path d="M0 -61v4" />
+              </g>
+            ))}
+          </g>
+          <text textAnchor="middle" y="5" stroke="none" fill="white" fontSize="24" fontWeight="bold">91%</text>
+          <text textAnchor="middle" y="19" stroke="none" fill="#d4fc42" fontSize="8" letterSpacing="1">PTRN MATCH</text>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 const LIVE_APPS = [
   {
     name: 'NetDub',
@@ -138,6 +167,18 @@ const LIVE_APPS = [
       'What should you watch on Netflix tonight? Choose movies or series, then swipe through seven titles. FlixR uses your likes to suggest ten picks to explore.',
     hover: 'hover:text-[#68f2cb]',
     accent: 'text-[#68f2cb]',
+  },
+  {
+    name: 'PTRN FNDR',
+    wordmark: <>PTRN <span className="text-[#d4fc42]">FNDR</span></>,
+    path: '/fndr/',
+    Artwork: FndrArtwork,
+    description:
+      'Which stories share a brand’s values? Compare brands with films and series, explore unexpected matches, and save your picks to a creative brief.',
+    hover: 'hover:text-[#d4fc42]',
+    accent: 'text-[#d4fc42]',
+    demo: true,
+    stack: ['HTML', 'CSS', 'JavaScript', 'SVG'],
   },
 ] as const;
 
@@ -365,20 +406,20 @@ export default function App() {
               <motion.article
                 key={app.path}
                 {...revealProps(0.1 + index * 0.06)}
-                className="group lg:col-span-6 flex flex-col justify-between rounded-2xl bg-[#131720]/90 border border-[#1e293b] hover:border-slate-600/90 backdrop-blur-sm transition-colors duration-200 overflow-hidden"
+                className="group lg:col-span-4 flex flex-col justify-between rounded-2xl bg-[#131720]/90 border border-[#1e293b] hover:border-slate-600/90 backdrop-blur-sm transition-colors duration-200 overflow-hidden"
               >
                 <div>
                   <div className="relative">
                     <app.Artwork />
                     <div className="absolute top-4 left-6 flex items-center gap-2.5">
                       <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 backdrop-blur-sm">
-                        LIVE MVP
+                        {'demo' in app ? 'Live demo' : 'Live MVP'}
                       </span>
                     </div>
                   </div>
 
                   <div className="p-6 sm:p-8">
-                    <div className="flex items-baseline justify-between gap-4">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                       <h3 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-white">
                         {app.wordmark}
                       </h3>
@@ -390,7 +431,7 @@ export default function App() {
                     </p>
 
                     <div className="mt-6 flex flex-wrap gap-2" aria-label="Technology stack">
-                      {STREAMING_STACK.map((tech) => (
+                      {('stack' in app ? app.stack : STREAMING_STACK).map((tech) => (
                         <span
                           key={tech}
                           className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 bg-[#0b0d12]/90 border border-[#1e293b]"
@@ -408,7 +449,7 @@ export default function App() {
                     aria-label={`Launch App: ${app.name}`}
                     className={`inline-flex items-center gap-2 text-sm font-semibold text-white ${app.hover} transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded`}
                   >
-                    <span>Launch App</span>
+                    <span>{'demo' in app ? 'Launch Demo' : 'Launch App'}</span>
                     <ArrowRight
                       className={`w-4 h-4 ${app.accent} transition-transform duration-150 group-hover:translate-x-0.5`}
                       aria-hidden="true"
