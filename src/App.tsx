@@ -1,6 +1,6 @@
-import type { MouseEvent } from 'react';
+import { useRef, type MouseEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Mail, X } from 'lucide-react';
 import AudienceClusterCanvas from './components/AudienceClusterCanvas';
 import {
   FocusWaveform,
@@ -8,8 +8,8 @@ import {
   SignalLabOrbitCanvas,
 } from './components/AnimatedWaves';
 
-// Update with your LinkedIn profile URL when ready
-const LINKEDIN_URL = '#';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/christopherkeune/';
+const CONTACT_EMAIL = 'ptrnlabs@gmail.com';
 
 const FOCUS_AREAS = [
   {
@@ -220,7 +220,7 @@ export default function App() {
     });
   };
 
-  const isExternalLinkedIn = LINKEDIN_URL !== '#';
+  const contact = useRef<HTMLDialogElement>(null);
 
   const revealProps = (delay = 0) =>
     prefersReducedMotion
@@ -245,7 +245,7 @@ export default function App() {
 
       {/* Minimal Top Navigation */}
       <header className="sticky top-0 z-40 bg-[#0b0d12]/80 backdrop-blur-xl border-b border-[#1e293b]/80">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-8">
           <a
             href="#top"
             onClick={(e) => handleSmoothScroll(e, 'top')}
@@ -257,7 +257,7 @@ export default function App() {
 
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-6 sm:gap-8 text-sm font-medium text-slate-400"
+            className="flex items-center gap-3 sm:gap-8 text-xs sm:text-sm font-medium text-slate-400"
           >
             <a
               href="#focus"
@@ -275,11 +275,13 @@ export default function App() {
             </a>
             <a
               href={LINKEDIN_URL}
-              target={isExternalLinkedIn ? '_blank' : undefined}
-              rel={isExternalLinkedIn ? 'noopener noreferrer' : undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
               className="inline-flex items-center gap-1 hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded"
             >
-              <span>LinkedIn</span>
+              <span className="hidden min-[390px]:inline">LinkedIn</span>
+              <span className="min-[390px]:hidden font-bold">in</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
             </a>
           </nav>
@@ -493,8 +495,8 @@ export default function App() {
               <div className="px-6 py-5 sm:px-8 border-t border-dashed border-[#1e293b]/80 flex items-center justify-between gap-4">
                 <a
                   href={LINKEDIN_URL}
-                  target={isExternalLinkedIn ? '_blank' : undefined}
-                  rel={isExternalLinkedIn ? 'noopener noreferrer' : undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded"
                 >
                   <span>Follow on LinkedIn</span>
@@ -505,13 +507,57 @@ export default function App() {
             </motion.article>
           </div>
         </section>
+        <section aria-labelledby="founder-heading" className="max-w-6xl mx-auto px-6 pb-16 sm:pb-20">
+          <div className="border-t border-slate-800 pt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <h2 id="founder-heading" className="text-sm font-semibold tracking-wide text-emerald-300">
+                A note from the founder
+              </h2>
+              <p className="mt-4 text-lg sm:text-xl leading-relaxed text-slate-200">
+                I started PTRN Labs to explore questions that stick with me. What makes two very
+                different shows appeal to the same person? Why does a brand feel at home in one
+                story and out of place in another? I build small tools here so you can explore
+                those questions with me.
+              </p>
+              <p className="mt-5 font-semibold text-white">Christopher Keune</p>
+            </div>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => contact.current?.showModal()}
+              className="inline-flex shrink-0 items-center gap-3 rounded-full bg-slate-100 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-200"
+            >
+              Reach Out <Mail size={17} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
       </main>
+
+      <dialog
+        ref={contact}
+        aria-labelledby="contact-heading"
+        onClick={event => { if (event.target === event.currentTarget) contact.current?.close(); }}
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-700 bg-[#131720] p-0 text-white shadow-xl backdrop:bg-black/75 backdrop:backdrop-blur-sm"
+      >
+        <div className="p-6 sm:p-8">
+          <div className="flex items-center justify-between">
+            <h2 id="contact-heading" className="text-2xl font-bold">Reach Out</h2>
+            <button type="button" aria-label="Close" className="p-2 text-slate-300 hover:text-white" onClick={() => contact.current?.close()}>
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
+          <p className="my-5 text-slate-300">Have a question about an experiment or an idea for one? I’d love to hear from you.</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-2 font-semibold text-emerald-300 hover:underline">
+            <Mail size={18} aria-hidden="true" /> {CONTACT_EMAIL}
+          </a>
+        </div>
+      </dialog>
 
       {/* Compact Footer */}
       <footer className="relative z-10 border-t border-[#1e293b]/80 bg-[#0b0d12]/80">
         <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
           <p>© 2026 ptrnlabs.com — Pattern recognition, data, and AI product experiments.</p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
             <a
               href="/netdub/"
               className="hover:text-slate-300 transition-colors duration-150 whitespace-nowrap"
@@ -534,8 +580,8 @@ export default function App() {
             </a>
             <a
               href={LINKEDIN_URL}
-              target={isExternalLinkedIn ? '_blank' : undefined}
-              rel={isExternalLinkedIn ? 'noopener noreferrer' : undefined}
+              target="_blank"
+              rel="noopener noreferrer"
               className="hover:text-slate-300 transition-colors duration-150 whitespace-nowrap"
             >
               LinkedIn
